@@ -239,6 +239,55 @@ html:has(.flight-dialog[open]){overflow:hidden}
 .jump-control select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #mapProgress{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;color:var(--mint);white-space:nowrap}
 @media(max-width:480px){.maphead{flex-direction:column;align-items:stretch}.maphead-actions{justify-content:space-between}.flight-dialog .mapbox{height:clamp(190px,calc(100dvh - 410px),520px)}.practice .jump-control{flex-wrap:wrap}.jump-control select{flex-basis:65%}}
+
+:root{color-scheme:dark;--night:#0a1518;--panel:#112326;--card:#162d30;--edge:#b6e4ce2b;--line:#b6e4ce2b;--subtle:#aec8bf;--muted:#aec8bf;--snow:#fff7e9;--mint:#a5efd1;--gold:#ffd38d}
+body{background:radial-gradient(ellipse at 90% 0,#1a3433 0,transparent 42rem),#0a1518}
+.wrap{width:min(1320px,calc(100% - 56px))}
+header.bar{padding:16px 0;border:0}
+.brand{font-size:17px;letter-spacing:0}
+.brand small{margin-top:2px;color:#b9cfc6;letter-spacing:0}
+.share,.expand-map{border-radius:10px;background:#193234}
+.share:hover,.expand-map:hover{background:#284847}
+.hero-title{min-height:clamp(280px,28vw,380px);margin:0 0 20px;border-radius:26px;background-position:right center;background-image:linear-gradient(90deg,#071517f5 1%,#071517bd 35%,#07151722 70%),var(--workshop-art);box-shadow:0 24px 65px #0004}
+.hero-title h1{font-size:clamp(31px,6.5vw,82px);letter-spacing:-.065em;max-width:9ch}
+.hero-title p{font-size:clamp(16px,1.65vw,20px);color:#e7f2ee;max-width:29ch}
+.hero-launch{margin-top:22px;border-radius:11px;padding-inline:18px;background:var(--gold);color:#262015;box-shadow:0 8px 24px #0005}
+.hero-launch:hover{background:#ffe4ac;box-shadow:0 8px 26px #0007}
+.hero{grid-template-columns:minmax(0,1fr) minmax(265px,315px);gap:16px}
+.mapcol,.status,.stat,.board,.jetpal{border-radius:18px;border:1px solid var(--edge)}
+.mapcol{box-shadow:0 12px 32px #0003}
+.maphead{padding-block:12px}
+.maphead h2{font:800 20px/1.2 Figtree,system-ui,sans-serif}
+.map-modes{border-radius:12px;background:#0c1b1e}
+.map-modes button{border-radius:8px;color:var(--subtle)}
+.map-modes button[aria-pressed=true]{background:#234b43;color:#d6fcec;box-shadow:inset 0 0 0 1px #b7f7dc3d}
+.mapbox{background:radial-gradient(ellipse at 65% 5%,#284e4b,transparent 64%),#0a181c}
+.land{fill:#264745;stroke:#527775}
+.mapbox .follow-label,.maplabel{background:#09191de8}
+.maplegend{color:#b3cdc5;gap:8px 19px}
+.delivery-log{background:#102023}
+.delivery-log dt{color:var(--subtle)}
+.practice{background:#0d1e21}
+.jump-control select{background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px center / 5px 5px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 9px center / 5px 5px no-repeat,#1b3738}
+.status{gap:13px;background:radial-gradient(ellipse at 100% 0%,#344238 0,transparent 70%),var(--panel);box-shadow:0 12px 32px #0003}
+.status h2{text-wrap:pretty}
+.status p,.code small{color:var(--subtle)}
+.chip{border-radius:8px;background:#0c1c1dcc}
+.you{background:linear-gradient(145deg,#283a32,#132629);border-color:#ffd38d5e;padding:15px 13px}
+.you b{font-size:clamp(20px,2.1vw,30px)}
+.stat{background:var(--panel);padding:16px}
+.stat b{color:var(--snow);font-size:clamp(15px,1.65vw,21px)}
+#board-sec{padding-top:36px;padding-bottom:16px}
+#board-sec h2,.jetpal h2{font-family:Figtree,system-ui,sans-serif;font-size:clamp(26px,3.2vw,36px);letter-spacing:-.035em}
+.row:nth-child(even){background:#0e1e20}
+.row.you-row{background:#293b33;border-inline-start:3px solid var(--gold)}
+.st{border-radius:7px}
+.jetpal{background:linear-gradient(115deg,#152b32,#233d39)}
+.jetpal p{color:#c7dbd4}
+.jetpal a.btn{background:var(--gold);color:#251d14;border-radius:10px}
+footer{margin-top:0}
+@media(max-width:900px){.wrap{width:min(780px,calc(100% - 36px))}.hero{grid-template-columns:minmax(0,1fr)}.you b{font-size:clamp(24px,5.1vw,35px)}.stat b{font-size:clamp(14px,3.25vw,22px)}}
+@media(max-width:600px){.wrap{width:calc(100% - 24px)}.hero-title{min-height:245px;padding:20px;background-position:70% center;background-image:linear-gradient(90deg,#071517f7,#07151798 59%,#07151722),var(--workshop-art)}.hero-title h1{max-width:9ch}.hero-title p{max-width:23ch}.maphead h2{font-size:18px}.stat{padding:12px}.jetpal{padding:19px}.jetpal a.btn{white-space:normal}}
 </style>
 </head>
 <body>
@@ -248,13 +297,13 @@ html:has(.flight-dialog[open]){overflow:hidden}
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14244F"/><path d="M12 42c11 7 28 6 38-6" stroke="#7FE3C4" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="46" cy="22" r="9" fill="#C8243F"/><circle cx="46" cy="22" r="3.5" fill="#FFD36E"/></svg>
       <span>Orvix Santa Tracker<small>Flight SLED1 · North Pole to everywhere</small></span>
     </a>
-    <button class="share" id="share" type="button">Share</button>
+    <button class="share" id="share" type="button">Share tracker</button>
   </header>
 
   <main>
   <div class="hero-title">
-    <h1>Santa’s Christmas Eve flight</h1>
-    <p>Follow SLED1 from the North Pole around the world.</p>
+    <h1>Track Santa</h1>
+    <p>From the North Pole to your doorstep. Follow Santa’s Christmas Eve flight.</p>
     <button type="button" class="hero-launch" id="launch">Launch practice flight</button>
   </div>
   <div class="hero">
@@ -268,12 +317,11 @@ html:has(.flight-dialog[open]){overflow:hidden}
       <h2 id="line">Finding Santa’s sleigh…</h2>
       <p id="sub"></p>
       <div class="you"><span id="youLabel">Takeoff countdown</span><b id="youBig">–</b><span id="youText"></span></div>
-      <p class="fine">Just for fun from Orvix. Santa’s route is our own; not affiliated with NORAD.</p>
     </div>
 
     <section class="mapcol" id="flight-map" aria-labelledby="mapHeading">
-      <div class="maphead"><h2 id="mapHeading">World flight map</h2><div class="maphead-actions"><div class="map-modes" role="group" aria-label="Map view">
-        <button type="button" id="worldView" aria-pressed="true">World</button>
+      <div class="maphead"><h2 id="mapHeading">Santa’s flight map</h2><div class="maphead-actions"><div class="map-modes" role="group" aria-label="Map view">
+        <button type="button" id="worldView" aria-pressed="true">World view</button>
         <button type="button" id="followView" aria-pressed="false">Follow Santa</button>
       </div>
       <button type="button" id="expandMap" class="expand-map" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg> Expand map</button>
@@ -329,8 +377,8 @@ html:has(.flight-dialog[open]){overflow:hidden}
       <div class="maplabel" id="maplabel">Map data: Natural Earth</div>
     </div>
       <div class="maplegend" aria-label="Map legend">
-        <span><i class="scheduled" aria-hidden="true"></i> Planned route</span>
-        <span><i class="covered" aria-hidden="true"></i> Flown route</span>
+        <span><i class="scheduled" aria-hidden="true"></i> Planned</span>
+        <span><i class="covered" aria-hidden="true"></i> Flown</span>
         <span><i aria-hidden="true"></i> Next stop</span>
         <span class="solar-key"><i class="sunlight" aria-hidden="true"></i> Daylight edge</span>
       </div>
@@ -356,21 +404,21 @@ html:has(.flight-dialog[open]){overflow:hidden}
   <div class="stats">
     <div class="stat"><b id="sNext">–</b><span id="sNextLabel">Next stop in</span></div>
     <div class="stat"><b id="sDist">–</b><span>Miles flown</span></div>
-    <div class="stat"><b id="sSpeed">–</b><span>Average speed, mph</span></div>
-    <div class="stat"><b id="sZones">–</b><span>Time zones visited of 27</span></div>
+    <div class="stat"><b id="sSpeed">–</b><span>Avg. speed · mph</span></div>
+    <div class="stat"><b id="sZones">–</b><span>Time zones visited</span></div>
   </div>
 
   <section id="board-sec">
-    <h2>Santa’s stops tonight</h2>
-    <p class="lead">He reaches every time zone around its local midnight. Times below are in your own time, <span id="tzName"></span>.</p>
+    <h2>Delivery board</h2>
+    <p class="lead">Santa arrives around midnight at each stop. Board times are shown in <span id="tzName"></span>.</p>
     <div class="board" id="board"></div>
   </section>
 
   <section>
     <div class="jetpal">
       <div>
-        <h2>Flying somewhere this season?</h2>
-        <p>Jetpal tracks your real flights the same way: one plain sentence that tells you when to leave, your gate, and which carousel has your bags. Plus games that work in airplane mode.</p>
+        <h2>Track your own flight with Jetpal</h2>
+        <p>Check when to leave, find your gate and bag carousel, and play offline games in airplane mode.</p>
       </div>
       <a class="btn" href="https://apps.apple.com/app/id6840188524">Get Jetpal for iPhone</a>
     </div>
@@ -585,7 +633,7 @@ function board(t) {
     const at = atStop(s); const done = t >= at; const isNext = !done && (i === 0 || t >= atStop(STOPS[i - 1]));
     const mine = Math.abs(at - youMid) < 30 * MIN;
     const st = done ? '<span class="st done">Delivered</span>' : isNext && t >= DEP ? '<span class="st now">En route</span>' : '<span class="st next">Scheduled</span>';
-    return `<div class="row${mine ? ' you-row' : ''}"><span class="t">${dayHm(at)}</span><span class="c">${s.city}<small>${mine ? 'Your time zone. Be asleep!' : 'Around midnight local time'}</small></span>${st}</div>`;
+    return `<div class="row${mine ? ' you-row' : ''}"><span class="t">${dayHm(at)}</span><span class="c">${s.city}<small>${mine ? 'Your time zone' : 'Local midnight'}</small></span>${st}</div>`;
   });
   $('board').innerHTML = rows.join('');
 }
@@ -713,7 +761,7 @@ function render() {
   }
   if (t < DEP) {
     if (practice === null) $('phase').textContent = 'At the gate';
-    $('line').textContent = 'SLED1 is at the North Pole, loading presents.';
+    $('line').textContent = 'Loading the sleigh';
     $('sub').textContent = `Takeoff ${new Date(DEP).toLocaleString([], { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })}, your time.`;
     $('youBig').textContent = span(youMid - real);
     $('youLabel').textContent = 'Santa reaches you in…';
@@ -721,14 +769,14 @@ function render() {
     $('sNext').textContent = span(atStop(STOPS[0]) - t); $('sNextLabel').textContent = 'First stop in';
   } else if (t >= ARR) {
     if (practice === null) $('phase').textContent = 'Landed';
-    $('line').textContent = 'SLED1 landed back at the North Pole. Merry Christmas!';
-    $('sub').textContent = 'Every time zone visited. The reindeer are resting.';
+    $('line').textContent = 'Back at the North Pole';
+    $('sub').textContent = 'All 27 stops delivered. Merry Christmas!';
     $('youLabel').textContent = 'Flight complete';
     $('youBig').textContent = '🎁'; $('youText').textContent = ' Santa came by. See you next year!';
     $('sNext').textContent = 'Done'; $('sNextLabel').textContent = 'All stops';
   } else {
     if (practice === null) $('phase').textContent = 'In the air';
-    $('line').textContent = here ? `Santa is over ${here.city} now.` : `SLED1 is on the way to ${STOPS[0].city}.`;
+    $('line').textContent = here ? `Last delivery: ${here.city}` : `En route to ${STOPS[0].city}`;
     $('sub').textContent = next ? `Next stop: ${next.city}, ${hm(atStop(next))} your time.` : 'Heading home to the North Pole.';
     $('youLabel').textContent = t < youMid ? 'Santa reaches you in…' : 'Santa has visited your area';
     if (t < youMid) { $('youBig').textContent = span(youMid - t); $('youText').textContent = 'Around midnight in your time zone.'; }
@@ -754,7 +802,7 @@ setInterval(() => { if (practice === null) render(); }, 1000);
 
 $('share').addEventListener('click', async () => {
   const data = { title: 'Orvix Santa Tracker', text: 'Follow Santa’s flight on Christmas Eve and see when he reaches you:', url: 'https://orvixsantatracker.com/' };
-  try { if (navigator.share) { await navigator.share(data); return; } await navigator.clipboard.writeText(data.url); $('share').textContent = 'Link copied'; setTimeout(() => ($('share').textContent = 'Share'), 2000); } catch {}
+  try { if (navigator.share) { await navigator.share(data); return; } await navigator.clipboard.writeText(data.url); $('share').textContent = 'Link copied'; setTimeout(() => ($('share').textContent = 'Share tracker'), 2000); } catch {}
 });
 }
 </script>
