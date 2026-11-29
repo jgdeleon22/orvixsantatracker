@@ -220,6 +220,25 @@ header.bar{padding:22px 0;border-bottom:1px solid var(--edge);gap:12px}
 .hero-launch:hover{box-shadow:0 0 30px #7FE3C45C}
 @media(max-width:600px){.delivery-log{padding-inline:12px}.delivery-log dd{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.delivery-ring.arrival{animation:none}}
+
+.maphead-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.expand-map{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 10px;border-radius:999px;border:1px solid var(--edge);background:#09152f;color:var(--snow);font:700 14px Figtree,system-ui,sans-serif;cursor:pointer}
+.expand-map:hover{background:#24385e}
+.expand-map svg{width:16px;height:16px}
+#closeMap{display:none}
+.flight-dialog{width:min(1500px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;color:var(--snow);background:var(--panel);border:1px solid var(--edge);border-radius:20px;overflow:auto}
+.flight-dialog::backdrop{background:#040918ed}
+.flight-dialog .mapcol{border:0;border-radius:0;box-shadow:none}
+.flight-dialog .mapbox{aspect-ratio:auto;height:clamp(210px,calc(100dvh - 305px),780px)}
+.flight-dialog #expandMap{display:none}
+.flight-dialog #closeMap{display:inline-flex}
+html:has(.flight-dialog[open]){overflow:hidden}
+.practice{flex-wrap:wrap}
+.practice .jump-control{display:flex;align-items:center;gap:10px;flex:1 0 100%;border-top:1px solid var(--edge);padding-top:11px;order:4}
+.jump-control select{appearance:none;min-height:44px;flex:1;color:var(--snow);font:600 14px Figtree,system-ui,sans-serif;padding:8px 30px 8px 12px;border:1px solid var(--edge);border-radius:10px;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px center / 5px 5px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 9px center / 5px 5px no-repeat,#14244F}
+.jump-control select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#mapProgress{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;color:var(--mint);white-space:nowrap}
+@media(max-width:480px){.maphead{flex-direction:column;align-items:stretch}.maphead-actions{justify-content:space-between}.flight-dialog .mapbox{height:clamp(190px,calc(100dvh - 410px),520px)}.practice .jump-control{flex-wrap:wrap}.jump-control select{flex-basis:65%}}
 </style>
 </head>
 <body>
@@ -253,10 +272,13 @@ header.bar{padding:22px 0;border-bottom:1px solid var(--edge);gap:12px}
     </div>
 
     <section class="mapcol" id="flight-map" aria-labelledby="mapHeading">
-      <div class="maphead"><h2 id="mapHeading">World flight map</h2><div class="map-modes" role="group" aria-label="Map view">
+      <div class="maphead"><h2 id="mapHeading">World flight map</h2><div class="maphead-actions"><div class="map-modes" role="group" aria-label="Map view">
         <button type="button" id="worldView" aria-pressed="true">World</button>
         <button type="button" id="followView" aria-pressed="false">Follow Santa</button>
-      </div></div>
+      </div>
+      <button type="button" id="expandMap" class="expand-map" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg> Expand map</button>
+      <button type="button" id="closeMap" class="expand-map">Close map</button>
+    </div></div>
     <div class="mapbox">
       <svg id="map" viewBox="0 18 1000 425" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map with Santa’s route">
         <g id="mapScene">
@@ -322,6 +344,11 @@ header.bar{padding:22px 0;border-bottom:1px solid var(--edge);gap:12px}
         <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through Santa’s flight">
         <span id="scrubTime" style="white-space:nowrap;font-variant-numeric:tabular-nums"></span>
         <button type="button" id="liveBtn" class="share" style="min-height:36px;padding:6px 12px" hidden>Back to live</button>
+        <div class="jump-control">
+          <label for="jumpStop">Jump to a stop</label>
+          <select id="jumpStop"><option value="">Choose a city</option></select>
+          <span id="mapProgress"></span>
+        </div>
       </div>
     </section>
   </div>
@@ -350,6 +377,7 @@ header.bar{padding:22px 0;border-bottom:1px solid var(--edge);gap:12px}
   </section>
 
   </main>
+  <dialog class="flight-dialog" id="flightDialog" aria-labelledby="mapHeading"></dialog>
   <footer>
     <p>Orvix Santa Tracker is made by Orvix Studios LLC, the makers of Jetpal. Santa’s route, times and numbers are our own and just for fun.</p>
     <p>Not affiliated with or endorsed by NORAD or any government agency. Map from Natural Earth (public domain).</p>
@@ -562,6 +590,22 @@ function board(t) {
   $('board').innerHTML = rows.join('');
 }
 
+// Move the existing map into a modal so its flight state and controls stay in sync.
+const flightMap = $('flight-map');
+const flightDialog = $('flightDialog');
+const mapHome = flightMap.parentNode;
+const mapNextSibling = flightMap.nextSibling;
+$('expandMap').addEventListener('click', () => {
+  flightDialog.appendChild(flightMap);
+  flightDialog.showModal();
+  $('closeMap').focus();
+});
+$('closeMap').addEventListener('click', () => flightDialog.close());
+flightDialog.addEventListener('close', () => {
+  mapHome.insertBefore(flightMap, mapNextSibling);
+  $('expandMap').focus({ preventScroll: true });
+});
+
 // Practice time remains separate from the live clock.
 let practice = null;
 let playback = null;
@@ -590,6 +634,19 @@ if (now0 >= DEP) $('launch').textContent = 'Follow Santa';
 
 if (now0 < DEP) {
   $('practice').hidden = false;
+  const jumpStop = $('jumpStop');
+  for (const [index, stop] of STOPS.entries()) {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = stop.city + ' · ' + dayHm(atStop(stop));
+    jumpStop.appendChild(option);
+  }
+  jumpStop.addEventListener('change', () => {
+    if (jumpStop.value === '') return;
+    const stop = STOPS[Number(jumpStop.value)];
+    pausePractice();
+    showPractice(atStop(stop));
+  });
   $('scrub').addEventListener('input', (e) => {
     pausePractice();
     showPractice(DEP + (ARR - DEP) * (e.target.value / 1000));
@@ -683,6 +740,8 @@ function render() {
   $('sDist').textContent = fmtN(m);
   $('sSpeed').textContent = hrs > 0.05 ? fmtN(m / hrs) : '0';
   $('sZones').textContent = String(visited.length);
+  $('mapProgress').textContent = visited.length + ' / ' + STOPS.length + ' delivered';
+  $('jumpStop').value = practice === null || !here ? '' : String(visited.length - 1);
   if (render.visitedCount !== visited.length || render.inFlight !== (t >= DEP)) {
     board(t);
     render.visitedCount = visited.length;
