@@ -378,6 +378,7 @@ body{background:radial-gradient(ellipse at 90% 0,#21344c 0,transparent 42rem),va
 @media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .maplegend .gifted{width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.85}
 @media (max-width:600px){.feedbox{flex-direction:column;align-items:flex-start}.feedbox li{font-size:13px}}
+#speed{min-height:44px;border-radius:10px;border:1px solid var(--edge);background:#193234;color:var(--snow);font:600 14px Figtree,system-ui,sans-serif;padding:0 10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -469,6 +470,7 @@ body{background:radial-gradient(ellipse at 90% 0,#21344c 0,transparent 42rem),va
       <div class="practice" id="practice" hidden>
         <label for="scrub">Practice flight</label>
         <button type="button" id="play" class="share">Play</button>
+        <select id="speed" aria-label="Practice flight speed"><option value="600000">Slow</option><option value="240000" selected>Normal</option><option value="60000">Fast</option></select>
         <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through Santa’s flight">
         <span id="scrubTime" style="white-space:nowrap;font-variant-numeric:tabular-nums"></span>
         <button type="button" id="liveBtn" class="share" style="min-height:36px;padding:6px 12px" hidden>Back to live</button>
@@ -778,7 +780,13 @@ flightDialog.addEventListener('close', () => {
 let practice = null;
 let playback = null;
 let lastPracticeRender = 0;
-const replayDuration = 90000;
+let replayDuration = 240000; // the whole night in 4 minutes
+
+document.getElementById('speed').addEventListener('change', (e) => {
+  replayDuration = Number(e.target.value);
+  // Keep going from the same moment at the new speed.
+  if (playback) playback = { start: performance.now(), time: practice };
+});
 
 function showPractice(t) {
   practice = t;
