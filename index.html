@@ -310,50 +310,30 @@ header.bar.ops{display:grid;grid-template-columns:auto 1fr auto;align-items:cent
 .ops .share{background:transparent;border:1px solid #ffd38d66;color:var(--gold);border-radius:10px;font-weight:700}
 .ops .share:hover{background:#ffd38d1a}
 
-.fids{background:#05090a;border:1px solid #1e3033;border-radius:18px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff0d,0 18px 50px #0006}
-.fids-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 20px 14px;border-bottom:3px solid #ffc861}
-.fids-title{display:block;font:700 clamp(30px,4vw,44px)/1 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffc861}
-.fids-sub{display:block;margin-top:6px;color:#9fb3ad;font-size:14px}
-.fids-clock{white-space:nowrap;font:600 clamp(22px,3vw,32px)/1 'Barlow Condensed',Figtree,sans-serif;color:var(--snow);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.fids-head,.fl{display:grid;grid-template-columns:120px minmax(0,1fr) 90px 100px 150px;gap:14px;align-items:center;padding:0 20px}
-.fids-head{padding-block:10px;font:600 13px 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7f948e;background:#0b1214}
-.fl{min-height:58px;border-top:1px solid #142124;font-family:'Barlow Condensed',Figtree,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#ffc861;position:relative}
-.fl:nth-child(odd){background:#070d0e}
-.fl{background-image:linear-gradient(transparent calc(50% - 1px),#0000009e calc(50% - 1px),#0000009e 50%,#ffffff08 50%,#ffffff08 calc(50% + 1px),transparent calc(50% + 1px))}
-.fl-t b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fl-t small{display:block;font-size:12px;color:#7f948e;letter-spacing:.12em}
-.fl-d{font-size:22px;font-weight:600;color:#fff1d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fl-d em{display:inline-block;margin-left:10px;font-style:normal;font-size:12px;letter-spacing:.1em;color:#05090a;background:var(--gold);border-radius:4px;padding:2px 6px;vertical-align:middle}
-.fl-f,.fl-l{font-size:19px;font-weight:500;color:#cfd8d4;font-variant-numeric:tabular-nums}
-.fl-s{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:700;justify-self:start}
-.fl-s i{width:9px;height:9px;border-radius:50%;background:currentColor}
-.fl-s.done{color:#6ee7a8}
-.fl-s.now{color:#ffc861}
-.fl-s.now i{box-shadow:0 0 10px #ffc861;animation:fidsBlink 1.2s steps(2,start) infinite}
-.fl-s.next{color:#6f8580}
-.fl.gone .fl-t b,.fl.gone .fl-d{color:#8fa39d}
-.fl.you{background:#1c2a1f;box-shadow:inset 4px 0 0 var(--gold)}
-.fids-note{margin:0;padding:12px 20px;color:#7f948e;font-size:13px;border-top:1px solid #142124}
-@keyframes fidsBlink{to{visibility:hidden}}
-@media (max-width:900px){header.bar.ops{grid-template-columns:auto auto}.flightchip{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:space-between}}
-@media (max-width:600px){.hide-s{display:none}.fids-head,.fl{grid-template-columns:78px minmax(0,1fr) auto;gap:10px;padding:0 12px}.fl-t b{font-size:18px}.fl-d{font-size:18px;white-space:normal}.fl-d em{display:block;margin:4px 0 0;width:max-content}.fl-s{font-size:15px}.fids-top{padding:14px 12px 12px}.flightchip{font-size:13px;gap:10px;padding:7px 10px}.brand-name{font-size:17px}.ops .share{padding:8px 12px;font-size:14px}}
-@media (prefers-reduced-motion:reduce){.fl-s.now i{animation:none}}
 
-/* Interactive board: 6 rows that follow Santa, paging, flap-in on change. */
-.fids-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:12px 20px;background:#0b1214;border-bottom:1px solid #142124}
-.fids-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fids-nav button{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid #2a3b3e;background:#101b1d;color:#ffc861;font:600 16px 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.fids-nav button:hover:not(:disabled){background:#1a2a2c;border-color:#ffc86166}
-.fids-nav button:disabled{opacity:.35;cursor:default}
-#bFollow{color:var(--mint);border-color:#a5efd155}
-#bRange{min-width:120px;text-align:center;font:600 15px 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9fb3ad}
-.fl.tap{cursor:pointer}
-.fl.tap:hover,.fl.tap:focus-visible{background-color:#14231f;outline:none;box-shadow:inset 4px 0 0 var(--mint)}
-.fl.you.tap:hover{box-shadow:inset 4px 0 0 var(--gold)}
-.fl.flap{animation:fidsFlap .38s cubic-bezier(.3,.7,.3,1) both;transform-origin:50% 0}
-@keyframes fidsFlap{from{transform:perspective(500px) rotateX(-75deg);opacity:.2}to{transform:none;opacity:1}}
-@media (max-width:600px){.fids-bar{padding:10px 12px}.fids-nav button{min-height:44px;padding:6px 10px;font-size:15px}#bRange{min-width:0;flex:1}.fids-bar>.fids-nav:first-child{width:100%;justify-content:space-between}}
-@media (prefers-reduced-motion:reduce){.fl.flap{animation:none}}
+@media (max-width:900px){header.bar.ops{grid-template-columns:auto auto}.flightchip{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:space-between}}
+@media (max-width:600px){.flightchip{font-size:13px;gap:10px;padding:7px 10px}.brand-name{font-size:17px}.ops .share{padding:8px 12px;font-size:14px}}
+
+
+/* Your stop + next 3 (replaces the stops list). */
+.spot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.spot-you,.spot-next{background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:22px 24px}
+.spot-you{background:radial-gradient(ellipse at 100% 0,#ffd38d22,transparent 60%),var(--panel);display:flex;flex-direction:column;gap:6px}
+.spot-k{font:700 13px Figtree,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
+.spot-when{font:800 clamp(34px,4.6vw,54px)/1.05 Unbounded,Figtree,system-ui,sans-serif;color:var(--gold);letter-spacing:-.02em}
+.spot-city{font-size:18px;font-weight:600;color:var(--snow)}
+.spot-state{margin-top:6px;font-size:17px;color:#e8efe9}
+.spot-state.done{color:var(--mint)}
+.spot-tz{margin-top:auto;padding-top:10px;font-size:13px;color:var(--muted)}
+.spot-next ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.nx{display:grid;grid-template-columns:86px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;padding:12px 14px;border-radius:12px;background:#0b1719;border:1px solid #ffffff0d}
+.nx-t{grid-row:1/3;align-self:center;font:700 18px Figtree,system-ui,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nx-c{font-weight:700;font-size:17px;color:var(--snow)}
+.nx-s{font-size:14px;color:var(--muted)}
+.nx.live{border-color:#a5efd166;background:#10231f}
+.nx.live .nx-s{color:var(--mint);font-weight:600}
+.nx.all{display:block;color:var(--mint);font-weight:600}
+@media (max-width:760px){.spot{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -463,27 +443,19 @@ header.bar.ops{display:grid;grid-template-columns:auto 1fr auto;align-items:cent
     <div class="stat"><b id="sZones">–</b><span>Time zones visited</span></div>
   </div>
 
-  <section id="board-sec">
-    <div class="fids" role="table" aria-label="Santa's stops tonight">
-      <div class="fids-top">
-        <div><span class="fids-title">Departures</span><span class="fids-sub">Flight SLED1 &middot; times in <span id="tzName"></span></span></div>
-        <span class="fids-clock" id="fidsClock" aria-hidden="true"></span>
+  <section id="board-sec" aria-label="When Santa reaches you">
+    <div class="spot">
+      <div class="spot-you">
+        <span class="spot-k">Santa reaches you</span>
+        <div class="spot-when" id="spWhen">–</div>
+        <div class="spot-city" id="spCity">–</div>
+        <div class="spot-state" id="spState"></div>
+        <span class="spot-tz">Times in <span id="tzName"></span></span>
       </div>
-      <div class="fids-bar">
-        <div class="fids-nav">
-          <button type="button" id="bPrev" aria-label="Earlier stops">&#9664; Earlier</button>
-          <span id="bRange" aria-live="polite"></span>
-          <button type="button" id="bNext" aria-label="Later stops">Later &#9654;</button>
-        </div>
-        <div class="fids-nav">
-          <button type="button" id="bFollow" hidden>Follow Santa</button>
-          <button type="button" id="bMine">My time zone</button>
-          <button type="button" id="bAll" aria-expanded="false">See all 27</button>
-        </div>
+      <div class="spot-next">
+        <span class="spot-k" id="spNextK">Next stops</span>
+        <ol id="board"></ol>
       </div>
-      <div class="fids-head" role="row"><span role="columnheader">Your time</span><span role="columnheader">Destination</span><span role="columnheader" class="hide-s">Flight</span><span role="columnheader" class="hide-s">Local</span><span role="columnheader">Status</span></div>
-      <div id="board" role="rowgroup"></div>
-      <p class="fids-note" id="fidsNote">Santa reaches each stop around local midnight. Just for fun from Orvix.</p>
     </div>
   </section>
 
@@ -702,60 +674,31 @@ function drawSleigh(t) {
 }
 
 // Departure board.
-// The board shows 6 stops at a time and follows Santa unless the visitor pages through it.
-const PAGE = 6;
-let boardStart = null, boardAll = false, boardShown = '';
-const mineIndex = () => { let best = 0; STOPS.forEach((st, k) => { if (Math.abs(atStop(st) - youMid) < Math.abs(atStop(STOPS[best]) - youMid)) best = k; }); return best; };
-const canJump = () => !!document.getElementById('jumpStop') && Date.now() < DEP;
 function board(t) {
   const N = STOPS.length;
-  let focus = STOPS.findIndex((st) => t < atStop(st)); if (focus < 0) focus = N;
-  const auto = Math.min(Math.max(focus - 1, 0), N - PAGE);
-  const start = boardAll ? 0 : Math.min(Math.max(boardStart ?? auto, 0), N - PAGE);
-  const end = boardAll ? N : start + PAGE;
-  const jump = canJump();
-  const rows = STOPS.slice(start, end).map((s, k) => {
-    const i = start + k;
-    const at = atStop(s); const done = t >= at; const isNext = !done && t >= DEP && (i === 0 || t >= atStop(STOPS[i - 1]));
-    const mine = i === mineIndex() && Math.abs(at - youMid) < 46 * MIN;
-    const [cls, label] = done ? ['done', 'Delivered'] : isNext ? ['now', 'En route'] : ['next', 'Scheduled'];
-    const time = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const day = new Date(at).toLocaleDateString([], { weekday: 'short' });
-    const attrs = jump ? ` data-i="${i}" tabindex="0" title="Fly the practice flight to ${s.city}"` : '';
-    return `<div class="fl${mine ? ' you' : ''}${done ? ' gone' : ''}${jump ? ' tap' : ''}" role="row"${attrs}><span class="fl-t" role="cell"><b>${time}</b><small>${day}</small></span><span class="fl-d" role="cell">${s.city}${mine ? '<em>Your time zone</em>' : ''}</span><span class="fl-f hide-s" role="cell">SLED1</span><span class="fl-l hide-s" role="cell">12:00 AM</span><span class="fl-s ${cls}" role="cell"><i aria-hidden="true"></i>${label}</span></div>`;
-  });
-  const html = rows.join('');
-  const key = start + ':' + end;
-  if (html !== $('board').innerHTML) {
-    $('board').innerHTML = html;
-    if (key !== boardShown && boardShown && !reduceMotion.matches) $('board').querySelectorAll('.fl').forEach((r, k) => { r.style.animationDelay = k * 45 + 'ms'; r.classList.add('flap'); });
+  // The visitor's stop: the one whose midnight is closest to their own.
+  let me = 0; STOPS.forEach((st, k) => { if (Math.abs(atStop(st) - youMid) < Math.abs(atStop(STOPS[me]) - youMid)) me = k; });
+  const myAt = youMid;
+  const exact = Math.abs(atStop(STOPS[me]) - youMid) < 46 * MIN;
+
+  $('spWhen').textContent = 'Midnight';
+  const eve = new Date(myAt - 60000).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  $('spCity').textContent = `${eve} into Christmas Day, ` + (exact ? `with ${STOPS[me].city}` : `between ${STOPS[Math.max(0, me - 1)].city} and ${STOPS[me].city}`);
+  const left = myAt - t;
+  $('spState').textContent = t >= myAt ? 'Delivered. Check under the tree!' : t >= DEP ? `In ${span(left)}. Time for bed soon!` : `Takeoff in ${span(DEP - t)}`;
+  $('spState').className = 'spot-state' + (t >= myAt ? ' done' : '');
+  // Next 3 stops from where Santa is now.
+  let from = STOPS.findIndex((st) => t < atStop(st));
+  if (from < 0) { $('spNextK').textContent = 'All stops'; $('board').innerHTML = '<li class="nx all">Every stop delivered. Merry Christmas!</li>'; }
+  else {
+    $('spNextK').textContent = t >= DEP ? 'Next stops' : 'First stops';
+    $('board').innerHTML = STOPS.slice(from, from + 3).map((st, k) => {
+      const at = atStop(st); const live = k === 0 && t >= DEP;
+      return `<li class="nx${live ? ' live' : ''}"><span class="nx-t">${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><span class="nx-c">${st.city}</span><span class="nx-s">${live ? 'Arriving in ' + span(at - t) : 'Scheduled'}</span></li>`;
+    }).join('');
   }
-  boardShown = key;
-  $('bRange').textContent = boardAll ? 'All 27 stops' : `Stops ${start + 1}–${end} of ${N}`;
-  $('bPrev').disabled = boardAll || start === 0;
-  $('bNext').disabled = boardAll || end >= N;
-  $('bFollow').hidden = boardAll || boardStart === null;
-  $('bAll').textContent = boardAll ? 'Show 6' : 'See all 27';
-  $('bAll').setAttribute('aria-expanded', String(boardAll));
-  $('fidsNote').textContent = jump ? 'Tap a city to fly the practice flight there. Santa reaches each stop around local midnight.' : 'Santa reaches each stop around local midnight. Just for fun from Orvix.';
   const ph = document.getElementById('phase'); if (ph) $('hdrPhase').textContent = ph.textContent;
-  $('fidsClock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
-const boardNow = () => board(practice ?? Date.now());
-$('bPrev').addEventListener('click', () => { const cur = boardShown ? Number(boardShown.split(':')[0]) : 0; boardStart = Math.max(0, cur - PAGE); boardNow(); });
-$('bNext').addEventListener('click', () => { const cur = boardShown ? Number(boardShown.split(':')[0]) : 0; boardStart = Math.min(STOPS.length - PAGE, cur + PAGE); boardNow(); });
-$('bFollow').addEventListener('click', () => { boardStart = null; boardNow(); });
-$('bMine').addEventListener('click', () => { boardAll = false; boardStart = Math.max(0, Math.min(STOPS.length - PAGE, mineIndex() - 2)); boardNow(); });
-$('bAll').addEventListener('click', () => { boardAll = !boardAll; if (!boardAll) boardStart = null; boardNow(); });
-function boardJump(e) {
-  const row = e.target.closest('.fl.tap'); if (!row) return;
-  if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
-  e.preventDefault();
-  const sel = document.getElementById('jumpStop'); sel.value = row.dataset.i; sel.dispatchEvent(new Event('change'));
-  document.getElementById('flight-map')?.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center' });
-}
-$('board').addEventListener('click', boardJump);
-$('board').addEventListener('keydown', boardJump);
 
 // Move the existing map into a modal so its flight state and controls stay in sync.
 const flightMap = $('flight-map');
