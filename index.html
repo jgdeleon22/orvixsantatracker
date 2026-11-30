@@ -414,6 +414,33 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
 .winter-bank .winter-string{position:absolute;bottom:49%;max-height:100px;opacity:.78}
 .winter-side--right .winter-bank .winter-string{transform:translateY(10px)}
 @media(max-height:760px){.winter-bank{height:115px}.winter-bank::before,.winter-bank::after{width:39%}.winter-bank .winter-string{max-height:58px}}
+
+/* Banner countdown + full-width map (Claude, Nov 29). */
+.hero{grid-template-columns:minmax(0,1fr)!important}
+.hero>.mapcol{grid-column:1!important;grid-row:auto!important}
+.hero-title{align-content:center;gap:0}
+.hero-title p{margin-bottom:20px}
+.countdown{justify-self:start;display:grid;gap:8px;margin:0 0 22px;padding:16px 18px 14px;border-radius:20px;background:#0b1a2bb8;border:1px solid #ffd38d40;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 18px 40px #0007,inset 0 1px 0 #ffffff14}
+.cd-k{font:700 13px Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mint)}
+.cd-tiles{display:flex;align-items:flex-start;gap:8px}
+.cd-tiles[hidden]{display:none}
+.cd-t{display:grid;justify-items:center;gap:6px}
+.cd-t b{position:relative;display:block;min-width:2.1ch;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg,#1a2c40 0%,#132235 49.5%,#0e1b2b 50.5%,#0b1624 100%);box-shadow:0 6px 14px #0006,inset 0 1px 0 #ffffff1a;font:800 clamp(30px,4.2vw,52px)/1 Unbounded,Figtree,system-ui,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.02em}
+.cd-t b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#00000080}
+.cd-t small{font:600 12px Figtree,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#c9d6e6}
+.cd-sep{font:800 clamp(26px,3.4vw,42px)/1 Unbounded,Figtree,sans-serif;color:#ffd38d80;padding-top:12px}
+.cd-t b.tick{animation:cdTick .35s ease-out}
+@keyframes cdTick{from{transform:perspective(300px) rotateX(-60deg);opacity:.4}to{transform:none;opacity:1}}
+.cd-msg{font:800 clamp(28px,3.6vw,44px)/1.1 Unbounded,Figtree,sans-serif;color:var(--gold)}
+.cd-sub{font-size:15px;color:#dfe9f5}
+.hero-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero-title .snow-control{margin:0}
+.cd-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;max-width:640px;font-size:14px;color:#dfe9f5}
+.cd-status .chip{margin:0}
+.cd-line b{font-weight:700;color:var(--snow)}
+.cd-status .track{flex:1 1 120px;min-width:120px;height:4px}
+@media (max-width:600px){.countdown{padding:12px;justify-self:stretch}.cd-tiles{gap:5px}.cd-t b{padding:8px 7px;font-size:clamp(22px,7.5vw,30px)}.cd-sep{font-size:20px;padding-top:9px}.cd-t small{font-size:10px}.cd-status{gap:8px}}
+@media (prefers-reduced-motion:reduce){.cd-t b.tick{animation:none}}
 </style>
 </head>
 <body>
@@ -437,22 +464,28 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
   <div class="hero-title">
     <h1>Track Santa</h1>
     <p>From the North Pole to your doorstep. Follow Santa’s Christmas Eve flight.</p>
-    <button type="button" class="hero-launch" id="launch">Launch practice flight</button>
-    <label class="snow-control"><input type="checkbox" id="banner-snow" checked> Snowfall</label>
+    <div class="countdown" aria-live="polite">
+      <span class="cd-k" id="youLabel">Santa reaches you in…</span>
+      <div class="cd-tiles" id="cdTiles" role="timer">
+        <div class="cd-t"><b id="cdD">00</b><small>Days</small></div><span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-t"><b id="cdH">00</b><small>Hours</small></div><span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-t"><b id="cdM">00</b><small>Min</small></div><span class="cd-sep" aria-hidden="true">:</span>
+        <div class="cd-t"><b id="cdS">00</b><small>Sec</small></div>
+      </div>
+      <b class="cd-msg" id="youBig" hidden>–</b>
+      <span class="cd-sub" id="youText"></span>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="hero-launch" id="launch">Launch practice flight</button>
+      <label class="snow-control"><input type="checkbox" id="banner-snow" checked> Snowfall</label>
+    </div>
+    <div class="cd-status">
+      <span class="chip"><span class="dot" id="dot"></span><span id="phase">Checking SLED1</span></span>
+      <span class="cd-line"><b id="line">Finding Santa’s sleigh…</b> <span id="sub"></span></span>
+      <div class="track" aria-hidden="true"><i id="bar" style="width:0%"></i></div>
+    </div>
   </div>
   <div class="hero">
-    <div class="status">
-      <span class="chip"><span class="dot" id="dot"></span><span id="phase">Checking SLED1</span></span>
-      <div class="route">
-        <div class="code">NPL<small>North Pole</small></div>
-        <div class="track" aria-hidden="true"><i id="bar" style="width:0%"></i></div>
-        <div class="code" style="text-align:right">ALL<small>Everywhere</small></div>
-      </div>
-      <h2 id="line">Finding Santa’s sleigh…</h2>
-      <p id="sub"></p>
-      <div class="you"><span id="youLabel">Takeoff countdown</span><b id="youBig">–</b><span id="youText"></span></div>
-    </div>
-
     <section class="mapcol" id="flight-map" aria-labelledby="mapHeading">
       <div class="maphead"><h2 id="mapHeading">Santa’s flight map</h2><div class="maphead-actions"><div class="map-modes" role="group" aria-label="Map view">
         <button type="button" id="worldView" aria-pressed="true">World view</button>
@@ -906,6 +939,17 @@ function animate(frame) {
   requestAnimationFrame(animate);
 }
 
+// Big countdown tiles in the banner (days / hours / minutes / seconds to the visitor's midnight).
+function heroCount(t) {
+  const left = youMid - (practice === null ? Date.now() : t);
+  const tiles = $('cdTiles'), msg = $('youBig');
+  if (left > 0) {
+    tiles.hidden = false; msg.hidden = true;
+    const v = [Math.floor(left / 864e5), Math.floor(left / 36e5) % 24, Math.floor(left / 6e4) % 60, Math.floor(left / 1e3) % 60];
+    ['cdD', 'cdH', 'cdM', 'cdS'].forEach((id, k) => { const el = $(id); const txt = String(v[k]).padStart(2, '0'); if (el.textContent !== txt) { el.textContent = txt; if (!reduceMotion.matches) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); } } });
+  } else { tiles.hidden = true; msg.hidden = false; }
+}
+
 function render() {
   const real = Date.now(); const t = practice ?? real;
   drawSleigh(t);
@@ -971,6 +1015,7 @@ function render() {
     render.visitedCount = visited.length;
     render.inFlight = t >= DEP;
   }
+  heroCount(t);
 }
 render();
 requestAnimationFrame(animate);
