@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fun.css?v=1">
 <style>
 /* VOICE: a real airline ops screen that happens to track Santa: precise, warm, playful in the words.
    IDEA: SLED1's live flight page, like checking a flight you love.
@@ -919,6 +920,15 @@ function exactYou(asked) {
   $('youExact').addEventListener('click', () => exactYou(true));
   navigator.permissions?.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') exactYou(false); }).catch(() => {});
 }
+// Small bridge for the extra features in fun.js (village, city search, reveal, games).
+window.SantaAPI = {
+  stops: () => STOPS, atStop: (s) => atStop(s), dep: () => DEP, arr: () => ARR,
+  now: () => practice ?? Date.now(), inPractice: () => practice !== null, practiceAllowed: () => Date.now() < DEP,
+  you: () => YOU, where: (t) => where(t), done: (t) => doneCount(t),
+  jumpTo: (t) => { if (Date.now() >= DEP) return false; $('practice').hidden = false; pausePractice(); showPractice(t); return true; },
+  live: () => { if (practice !== null) $('liveBtn').click(); },
+  follow: () => $('followView').click(),
+};
 let flatZ = 1, flatC = [500, 230.5]; // flat-map wheel zoom and pan
 function drawSleigh(t) {
   const { pos, i } = where(t);
@@ -1248,6 +1258,7 @@ void main(){
   STOPS.forEach((s, k) => { const la = toRad(s.lat), lo = toRad(s.lon); SX[k] = Math.cos(la) * Math.cos(lo); SY[k] = Math.cos(la) * Math.sin(lo); SZ[k] = Math.sin(la); });
   const unit = (lat, lon) => { const la = toRad(lat), lo = toRad(lon); return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; };
   const sprite = new Image(); sprite.src = $('realSleighSprite')?.getAttribute('href') || '';
+  let vRect = null;
   const village = new Image(); village.onload = () => { lastKey = ''; }; village.src = 'santa-village.webp';
 
   function sun(t) {
@@ -1362,12 +1373,14 @@ void main(){
         ctx.restore();
       }
     }
+    vRect = null;
     if (t < DEP || t >= ARR) { // parked at the village
       const pole = t < DEP ? POLE_OUT : POLE_IN, [vx, vy, vz] = project(...unit(pole.lat, pole.lon), b, R);
       if (vz > 0 && village.complete && village.naturalWidth) {
         const vw = 64 * dpr * Math.max(0.75, Math.min(1.6, Math.sqrt(g.zoom))) * Math.max(0.7, Math.min(1.1, W / dpr / 1100)), vh = vw * village.naturalHeight / village.naturalWidth;
         ctx.save(); ctx.globalAlpha = Math.min(1, vz * 5); ctx.shadowColor = '#ffcf7a'; ctx.shadowBlur = 12 * dpr;
         ctx.drawImage(village, vx - vw / 2, vy - vh * 0.82, vw, vh); ctx.restore();
+        vRect = { x: (vx - vw / 2) / dpr, y: (vy - vh * 0.82) / dpr, w: vw / dpr, h: vh / dpr };
       }
       return;
     }
@@ -1442,6 +1455,13 @@ void main(){
     else { ctx.clearRect(0, 0, W, H); cv.removeAttribute('role'); cv.removeAttribute('aria-label'); }
   }
   globeBtn.addEventListener('click', () => { if (following) setMapView(false); setGlobe(true); });
+  window.SantaAPI.globeOn = () => g.on;
+  window.SantaAPI.hold = (ms) => { g.userAt = Math.max(g.userAt, performance.now() + ms - 7000); };
+  window.SantaAPI.globeVillage = () => (g.on ? vRect : undefined);
+  window.SantaAPI.focus = (lat, lon, zoom = 1.8, hold = 20000) => {
+    if (!g.on) { if (following) setMapView(false); setGlobe(true); }
+    g.lat = Math.max(-60, Math.min(70, lat)); g.lon = lon; g.zoom = zoom; g.userAt = performance.now() + hold; lastKey = '';
+  };
   $('worldView').addEventListener('click', () => setGlobe(false));
   $('followView').addEventListener('click', () => setGlobe(false));
 
@@ -1574,5 +1594,6 @@ void main(){
   document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; document.hidden ? ctx.suspend() : ctx.resume(); });
 })();
 </script>
+<script src="/fun.js?v=1" defer></script>
 </body>
 </html>

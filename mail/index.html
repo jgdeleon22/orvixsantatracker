@@ -150,9 +150,23 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
 @media (max-width:560px){.stamp{width:64px;top:12px;right:12px}.postmark{display:none}.tabs button{padding:8px 11px}}
 @media (prefers-reduced-motion:reduce){body::before,.envelope,.sparks,.writing i{animation:none}}
 @media print{
-  body{background:#fff;color:#000}body::before,header,.tabs,.intro,.side,.privacy,footer,.no-print,.sent .flight,.sent h2,.sent .row{display:none!important}
-  .paper,.reply{box-shadow:none;transform:none}
+  @page{margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff!important;color:#000}
+  body::before,header,.tabs,.intro,.side,.privacy,footer,.no-print,.sent .flight,.sent h2,.sent .writing,.sent .row,dialog,#parents{display:none!important}
+  .wrap{width:100%}
+  .desk{display:block}
+  .paper,.reply{box-shadow:none!important;transform:none!important;margin:0 auto;break-inside:avoid}
+  body.print-draft #sentView{display:none!important}
+  body.print-reply #deskView{display:none!important}
+  .sheet textarea{display:none}
+  .print-msg{display:block!important;white-space:pre-wrap;color:#1f3c88;min-height:80px}
+  .wish.empty,.add-wish,.wish button{display:none!important}
+  ::placeholder{color:transparent!important}
+  .hand,.wish input{border-bottom-color:transparent!important}
+  .nice input{display:none}
 }
+.print-msg{display:none}
 </style>
 </head>
 <body>
@@ -208,6 +222,7 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
         </div>
         <div class="card">
           <button type="button" class="btn btn-red send" id="mailBtn">✉ Mail my letter</button>
+          <button type="button" class="btn btn-ghost send" id="printDraft" style="margin-top:10px;font-size:16px;min-height:46px">🖨 Print my letter</button>
           <p class="saved" id="saved"></p>
           <p class="muted">A grown-up enters their email to send it. Only they can read your letters.</p>
         </div>
@@ -223,7 +238,7 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
         <div class="body" id="replyBody"></div>
       </article>
       <div class="row no-print" style="justify-content:center">
-        <button type="button" class="btn btn-ghost" onclick="print()">Print Santa's letter</button>
+        <button type="button" class="btn btn-ghost" id="printReply">🖨 Print Santa's letter</button>
         <button type="button" class="btn btn-gold" id="another">Write another letter</button>
         <button type="button" class="btn btn-ghost" id="seeAll">See all letters</button>
       </div>
@@ -343,6 +358,18 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
     const ta = $('message'), s = ta.selectionStart ?? ta.value.length;
     ta.value = ta.value.slice(0, s) + b.textContent + ta.value.slice(ta.selectionEnd ?? s); ta.focus(); ta.selectionStart = ta.selectionEnd = s + b.textContent.length; save();
   });
+
+  // ---- Printing (draft letter or Santa's reply) ----
+  const msgCopy = document.createElement('div'); msgCopy.className = 'print-msg'; $('message').after(msgCopy);
+  function printAs(kind) {
+    document.body.classList.remove('print-draft', 'print-reply'); document.body.classList.add('print-' + kind);
+    msgCopy.textContent = $('message').value;
+    $('wishes').querySelectorAll('.wish').forEach((li) => li.classList.toggle('empty', !li.querySelector('input').value.trim()));
+    print();
+  }
+  addEventListener('afterprint', () => document.body.classList.remove('print-draft', 'print-reply'));
+  $('printDraft').onclick = () => printAs('draft');
+  $('printReply').onclick = () => printAs('reply');
 
   // ---- Tabs ----
   function tab(which) {
