@@ -514,6 +514,13 @@ body{isolation:isolate}
 body:has(#banner-snow:checked):not(:has(.flight-dialog[open]))::before{z-index:-1}
 body:has(#banner-snow:checked) .flight-dialog[open]::after{content:none;animation:none}
 .hero-title::before,.hero-title::after{mask-image:linear-gradient(90deg,transparent 56%,#000 88%)}
+.mail-banner{position:relative;z-index:2;display:block;margin:0 0 20px;border-radius:22px;overflow:hidden;border:1px solid var(--edge);box-shadow:0 18px 50px #0006;aspect-ratio:1600/533;background:#14234a;transition:transform .25s ease,box-shadow .25s ease}
+.mail-banner img{display:block;width:100%;height:100%;object-fit:cover}
+.mail-banner::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 70%,#0b16304d);box-shadow:inset 0 0 0 1px #ffffff14}
+.mail-banner:hover{transform:translateY(-3px);box-shadow:0 24px 60px #000a,0 0 0 2px #e2475c88}
+.mail-banner:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (max-width:600px){.mail-banner{border-radius:16px;margin-bottom:14px}}
+@media (prefers-reduced-motion:reduce){.mail-banner{transition:none}.mail-banner:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -559,6 +566,9 @@ body:has(#banner-snow:checked) .flight-dialog[open]::after{content:none;animatio
       <div class="track" aria-hidden="true"><i id="bar" style="width:0%"></i></div>
     </div>
   </div>
+  <a class="mail-banner" href="/mail/" aria-label="Write a letter to Santa">
+    <img src="write-to-santa-lg.webp" srcset="write-to-santa-sm.webp 900w, write-to-santa-lg.webp 1600w" sizes="(max-width: 900px) 100vw, 1400px" width="1600" height="533" alt="Write to Santa: elves deliver a toy train full of letters to Santa at his desk" loading="lazy" decoding="async">
+  </a>
   <div class="hero">
     <section class="mapcol" id="flight-map" aria-labelledby="mapHeading">
       <div class="maphead"><h2 id="mapHeading">Santa’s flight map</h2><div class="maphead-actions"><div class="map-modes" role="group" aria-label="Map view">
