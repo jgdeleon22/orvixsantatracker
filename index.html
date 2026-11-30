@@ -466,6 +466,26 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
   .hero-title::before,.hero-title::after,.winter-flurry{display:none;animation:none}
 }
 @keyframes viewport-snow{to{background-position:0 253px}}
+/* Real Earth (NASA imagery) under the map, and the Globe view */
+.mapbox #earth,.mapbox #earthOver{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapbox #earth{z-index:0}
+.mapbox #map{position:relative;z-index:1}
+.mapbox #earthOver{z-index:2;pointer-events:none}
+.mapbox .follow-label,.mapbox .maplabel,.globe-zoom{z-index:3}
+.mapbox.has-earth{background:radial-gradient(ellipse at 50% 45%,#0e1d38 0%,#060c1b 62%,#03060f 100%)}
+.mapbox.has-earth::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(circle at 23px 41px,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 131px 97px,#dbe8ff 0 .6px,transparent 1.2px),radial-gradient(circle at 187px 17px,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 71px 163px,#fff 0 .6px,transparent 1.2px);background-size:211px 187px}
+.mapbox.has-earth .land,.mapbox.has-earth .grid,.mapbox.has-earth #daylight,.mapbox.has-earth #dusk,.mapbox.has-earth #cityLights{display:none}
+.mapbox.globe-on:not(dialog .mapbox){aspect-ratio:16/9}
+.mapbox.globe-on #map{visibility:hidden}
+.mapbox.globe-on #earth{cursor:grab;touch-action:pan-y}
+.mapbox.globe-on #earth.dragging{cursor:grabbing}
+.mapbox.has-earth .delivered{stroke-width:1.6;opacity:.75}
+.globe-zoom{position:absolute;top:12px;right:12px;display:grid;gap:6px}
+.globe-zoom[hidden]{display:none}
+.globe-zoom button{width:38px;height:38px;border-radius:10px;border:1px solid var(--edge);background:#101b2ceb;color:var(--snow);font:700 20px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.globe-zoom button:hover{background:#304761}
+.maplegend .nightkey{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#ffd98a 0 18%,#26324f 55%,#0b1222 100%)}
+@media(max-width:600px){.globe-zoom{top:6px;right:6px}.globe-zoom button{width:34px;height:34px}}
 </style>
 </head>
 <body>
@@ -1050,6 +1070,242 @@ $('share').addEventListener('click', async () => {
   const data = { title: 'Orvix Santa Tracker', text: 'Follow Santa’s flight on Christmas Eve and see when he reaches you:', url: 'https://orvixsantatracker.com/' };
   try { if (navigator.share) { await navigator.share(data); return; } await navigator.clipboard.writeText(data.url); $('share').textContent = 'Link copied'; setTimeout(() => ($('share').textContent = 'Share tracker'), 2000); } catch {}
 });
+// Real Earth under the flight map: NASA Blue Marble (December, day) and Black Marble (city lights, night),
+// blended at the live day/night line. Public-domain imagery from NASA Earth Observatory.
+// Flat mode draws under the existing SVG map; Globe mode is a draggable 3D Earth.
+(() => {
+  const box = document.querySelector('#flight-map .mapbox');
+  const svg = $('map');
+  const cv = document.createElement('canvas'); cv.id = 'earth'; cv.setAttribute('aria-hidden', 'true');
+  const ov = document.createElement('canvas'); ov.id = 'earthOver'; ov.setAttribute('aria-hidden', 'true');
+  const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+  if (!gl || !box || !svg) return;
+  const deriv = gl.getExtension('OES_standard_derivatives');
+
+  const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const FS = `${deriv ? '#extension GL_OES_standard_derivatives : enable\n#define HAS_D 1\n' : ''}
+precision highp float;
+uniform sampler2D uDay,uNight;
+uniform vec2 uRes;uniform float uMode,uClip;uniform vec4 uVB;uniform vec3 uFit,uGlobe,uC,uE,uN,uSun;
+const float PI=3.14159265;
+vec3 shade(vec3 n,vec2 tc){
+  float d=dot(n,uSun);
+  vec3 day=texture2D(uDay,tc).rgb, night=texture2D(uNight,tc).rgb;
+  vec3 lights=night*0.7+night*night*2.3;
+  vec3 lit=day*(0.6+0.4*smoothstep(0.0,0.55,d));
+  vec3 c=mix(lights,lit,smoothstep(-0.1,0.07,d));
+  return c+vec3(1.0,0.55,0.25)*exp(-d*d/0.0007)*0.09;
+}
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
+  if(uMode<0.5){
+    vec2 m=uVB.xy+(px-uFit.yz)/uFit.x;
+    if(m.y<0.0||m.y>500.0||(uClip>0.5&&(m.x<0.0||m.x>1000.0))){gl_FragColor=vec4(0.0);return;}
+    float lon=m.x/1000.0*2.0*PI-PI, lat=PI*0.5-m.y/500.0*PI;
+    gl_FragColor=vec4(shade(vec3(cos(lat)*cos(lon),cos(lat)*sin(lon),sin(lat)),vec2(m.x/1000.0,m.y/500.0)),1.0);
+    return;
+  }
+  vec2 q=(px-uGlobe.xy)/uGlobe.z; q.y=-q.y;
+  float r=length(q);
+  if(r>1.0){
+    float a=exp(-(r-1.0)*16.0)*0.5*clamp((r-1.0)*uGlobe.z,0.0,1.0);
+    gl_FragColor=vec4(vec3(0.38,0.62,1.0)*a,a);return;
+  }
+  float z=sqrt(1.0-r*r);
+  vec3 P=q.x*uE+q.y*uN+z*uC;
+  float u=atan(P.y,P.x)/(2.0*PI)+0.5, v=0.5-asin(clamp(P.z,-1.0,1.0))/PI;
+#ifdef HAS_D
+  float u1=fract(u), u2=fract(u+0.5)-0.5; u=fwidth(u1)>fwidth(u2)+0.01?u2:u1;
+#endif
+  vec3 c=shade(P,vec2(u,v));
+  c=mix(c,vec3(0.42,0.66,1.0),pow(1.0-z,3.0)*0.42);
+  c*=0.72+0.28*z;
+  float e=clamp((1.0-r)*uGlobe.z,0.0,1.0);
+  gl_FragColor=vec4(c*e,e);
+}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); };
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ['uDay', 'uNight', 'uRes', 'uMode', 'uClip', 'uVB', 'uFit', 'uGlobe', 'uC', 'uE', 'uN', 'uSun'].forEach((n) => U[n] = gl.getUniformLocation(prog, n));
+  gl.uniform1i(U.uDay, 0); gl.uniform1i(U.uNight, 1);
+
+  const hd = Math.max(screen.width, screen.height) * (devicePixelRatio || 1) >= 1600 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
+  const tex = (unit, img) => {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  };
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+  // State
+  const g = { on: false, lat: 28, lon: -new Date().getTimezoneOffset() / 4, zoom: 1, userAt: -1e9 };
+  let ready = false, W = 0, H = 0, dpr = 1, lastKey = '', lastFrame = performance.now();
+  const ctx = ov.getContext('2d');
+  const N = STOPS.length, SX = new Float32Array(N), SY = new Float32Array(N), SZ = new Float32Array(N);
+  STOPS.forEach((s, k) => { const la = toRad(s.lat), lo = toRad(s.lon); SX[k] = Math.cos(la) * Math.cos(lo); SY[k] = Math.cos(la) * Math.sin(lo); SZ[k] = Math.sin(la); });
+  const unit = (lat, lon) => { const la = toRad(lat), lo = toRad(lon); return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; };
+  const sprite = new Image(); sprite.src = $('realSleighSprite')?.getAttribute('href') || '';
+
+  function sun(t) {
+    const d = new Date(t), doy = (t - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5;
+    const dec = toRad(-23.44 * Math.cos(2 * Math.PI * (doy + 10) / 365));
+    const sl = toRad(180 - (((t / MIN) % 1440) + 1440) % 1440 / 4);
+    return [Math.cos(dec) * Math.cos(sl), Math.cos(dec) * Math.sin(sl), Math.sin(dec)];
+  }
+  function basis() {
+    const la = toRad(g.lat), lo = toRad(g.lon);
+    return {
+      C: [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)],
+      E: [-Math.sin(lo), Math.cos(lo), 0],
+      Nn: [-Math.sin(la) * Math.cos(lo), -Math.sin(la) * Math.sin(lo), Math.cos(la)],
+    };
+  }
+  function size() {
+    const r = box.getBoundingClientRect();
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (w !== W || h !== H) { W = cv.width = ov.width = w; H = cv.height = ov.height = h; lastKey = ''; }
+  }
+  new ResizeObserver(size).observe(box);
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!ready) return;
+    const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
+    const t = practice ?? Date.now();
+    const flying = t >= DEP && t < ARR;
+    if (g.on && now - g.userAt > 7000) {
+      if (flying) {
+        const p = where(t).pos, k = Math.min(1, dt * 2.2);
+        g.lat += (Math.max(-50, Math.min(58, p.lat * 0.85)) - g.lat) * k;
+        g.lon += ((p.lon - g.lon + 540) % 360 - 180) * k;
+      } else if (!reduceMotion.matches) {
+        g.lon += 2.2 * dt; g.lat += (26 - g.lat) * Math.min(1, dt);
+      }
+      g.lon = ((g.lon + 540) % 360) - 180;
+    }
+    const minute = Math.floor(t / (flying || practice !== null ? 1000 : MIN));
+    const vb = svg.viewBox.baseVal;
+    const key = g.on
+      ? ['G', W, H, g.lat.toFixed(3), g.lon.toFixed(3), g.zoom, minute, doneCount(t), Math.round(t / 1000)].join()
+      : ['F', W, H, vb.x.toFixed(2), vb.y.toFixed(2), vb.width.toFixed(2), following, minute].join();
+    if (key === lastKey) return;
+    lastKey = key;
+    gl.viewport(0, 0, W, H);
+    gl.uniform2f(U.uRes, W, H);
+    gl.uniform3fv(U.uSun, sun(t));
+    if (g.on) {
+      const R = Math.min(W, H) * 0.45 * g.zoom, b = basis();
+      gl.uniform1f(U.uMode, 1);
+      gl.uniform3f(U.uGlobe, W / 2, H / 2, R);
+      gl.uniform3fv(U.uC, b.C); gl.uniform3fv(U.uE, b.E); gl.uniform3fv(U.uN, b.Nn);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      overlay(t, R, b);
+    } else {
+      const br = box.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+      const s = Math.min(sr.width / vb.width, sr.height / vb.height) * dpr;
+      gl.uniform1f(U.uMode, 0);
+      gl.uniform1f(U.uClip, following ? 0 : 1);
+      gl.uniform4f(U.uVB, vb.x, vb.y, vb.width, vb.height);
+      gl.uniform3f(U.uFit, s, (sr.left - br.left) * dpr + (sr.width * dpr - vb.width * s) / 2, (sr.top - br.top) * dpr + (sr.height * dpr - vb.height * s) / 2);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      ctx.clearRect(0, 0, W, H);
+    }
+  }
+
+  function project(x, y, z, b, R) {
+    return [W / 2 + (x * b.E[0] + y * b.E[1] + z * b.E[2]) * R, H / 2 - (x * b.Nn[0] + y * b.Nn[1] + z * b.Nn[2]) * R, x * b.C[0] + y * b.C[1] + z * b.C[2]];
+  }
+  function overlay(t, R, b) {
+    ctx.clearRect(0, 0, W, H);
+    const n = doneCount(t), dot = Math.max(1.2, 1.1 * dpr * Math.min(2, g.zoom));
+    ctx.fillStyle = '#FFD38D';
+    for (let k = 0; k < n; k++) {
+      const [x, y, z] = project(SX[k], SY[k], SZ[k], b, R);
+      if (z > 0.04) { ctx.globalAlpha = Math.min(0.7, 0.2 + z * 0.6); ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot); }
+    }
+    ctx.globalAlpha = 1;
+    if (t >= DEP && n < N) {
+      const [x, y, z] = project(SX[n], SY[n], SZ[n], b, R);
+      if (z > 0) {
+        ctx.beginPath(); ctx.arc(x, y, 4.2 * dpr, 0, 7); ctx.fillStyle = '#7FE3C4'; ctx.shadowColor = '#7FE3C4'; ctx.shadowBlur = 12 * dpr; ctx.fill();
+        ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#06201b'; ctx.stroke(); ctx.shadowBlur = 0;
+      }
+    }
+    const w = where(t), p = w.pos, nx = legs[w.i + 1];
+    const [sx, sy, sz] = project(...unit(p.lat, p.lon), b, R);
+    if (sz > 0 && sprite.complete && sprite.naturalWidth) {
+      let east = true;
+      if (nx && t > legTimes[0]) { const [qx] = project(...unit(nx.lat, nx.lon), b, R); east = qx >= sx - 0.01; }
+      const k = 0.78 * dpr * Math.max(0.65, Math.min(1.15, W / dpr / 1000));
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(east ? 1 : -1, 1);
+      ctx.shadowColor = '#FFD36E'; ctx.shadowBlur = 10 * dpr;
+      ctx.drawImage(sprite, -27 * k, -27 * k, 150 * k, 50 * k);
+      ctx.restore();
+    }
+  }
+
+  // Globe controls: drag to spin, buttons / double-click to zoom.
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => { if (!g.on) return; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.classList.add('dragging'); g.userAt = performance.now(); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const R = Math.min(W, H) * 0.45 * g.zoom / dpr, f = 180 / Math.PI / R;
+    g.lon -= (e.clientX - drag.x) * f / Math.max(0.25, Math.cos(toRad(g.lat)));
+    g.lat = Math.max(-85, Math.min(85, g.lat + (e.clientY - drag.y) * f));
+    g.lon = ((g.lon + 540) % 360) - 180;
+    drag = { x: e.clientX, y: e.clientY }; g.userAt = performance.now();
+  });
+  const end = () => { drag = null; cv.classList.remove('dragging'); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  const zoomBy = (f) => { g.zoom = Math.max(0.8, Math.min(4, +(g.zoom * f).toFixed(3))); };
+  cv.addEventListener('dblclick', () => { if (g.on) zoomBy(1.5); });
+  const zoomUI = document.createElement('div'); zoomUI.className = 'globe-zoom'; zoomUI.hidden = true;
+  zoomUI.innerHTML = '<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';
+  zoomUI.children[0].addEventListener('click', () => zoomBy(1.4));
+  zoomUI.children[1].addEventListener('click', () => zoomBy(1 / 1.4));
+
+  const globeBtn = document.createElement('button');
+  globeBtn.type = 'button'; globeBtn.id = 'globeView'; globeBtn.textContent = 'Globe'; globeBtn.setAttribute('aria-pressed', 'false');
+  function setGlobe(on) {
+    g.on = on; lastKey = '';
+    box.classList.toggle('globe-on', on);
+    globeBtn.setAttribute('aria-pressed', String(on));
+    zoomUI.hidden = !on;
+    cv.setAttribute('aria-hidden', String(!on));
+    if (on) { cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Globe showing day, night and Santa’s position'); $('worldView').setAttribute('aria-pressed', 'false'); $('followView').setAttribute('aria-pressed', 'false'); $('followLabel').hidden = false; }
+    else { ctx.clearRect(0, 0, W, H); cv.removeAttribute('role'); cv.removeAttribute('aria-label'); }
+  }
+  globeBtn.addEventListener('click', () => { if (following) setMapView(false); setGlobe(true); });
+  $('worldView').addEventListener('click', () => setGlobe(false));
+  $('followView').addEventListener('click', () => setGlobe(false));
+
+  Promise.all([load(`earth-day-${hd ? 'hd' : 'sd'}.jpg`), load(`earth-night-${hd ? 'hd' : 'sd'}.jpg`)]).then(([day, night]) => {
+    tex(0, day); tex(1, night);
+    box.insertBefore(cv, svg); box.insertBefore(ov, svg.nextSibling); box.appendChild(zoomUI);
+    box.classList.add('has-earth');
+    $('worldView').textContent = 'Flat map';
+    $('worldView').before(globeBtn);
+    $('maplabel').textContent = 'Imagery: NASA · Places: Natural Earth';
+    const key = document.querySelector('.maplegend .solar-key');
+    if (key) key.innerHTML = '<i class="nightkey" aria-hidden="true"></i> Night side (city lights)';
+    size(); ready = true;
+    if (matchMedia('(min-width: 760px)').matches) setGlobe(true);
+    requestAnimationFrame(frame);
+  }).catch(() => {});
+})();
 }
 </script>
 </body>
