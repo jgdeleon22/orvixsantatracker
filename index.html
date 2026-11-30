@@ -292,6 +292,8 @@ footer{margin-top:0}
 #sleigh.in-flight .flight-team{animation:sleigh-glide 2.2s ease-in-out infinite;transform-origin:0 0}
 @keyframes sleigh-glide{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px) rotate(-1deg)}}
 @media(prefers-reduced-motion:reduce){#sleigh.in-flight .flight-team{animation:none}}
+/* Planned route lines hidden (Jorge, Nov 29): the map shows only the flown trail and the stops. */
+.plan{display:none}
 </style>
 </head>
 <body>
@@ -396,7 +398,7 @@ footer{margin-top:0}
       <div class="maplabel" id="maplabel">Map data: Natural Earth</div>
     </div>
       <div class="maplegend" aria-label="Map legend">
-        <span><i class="scheduled" aria-hidden="true"></i> Planned</span>
+        
         <span><i class="covered" aria-hidden="true"></i> Flown</span>
         <span><i aria-hidden="true"></i> Next stop</span>
         <span class="solar-key"><i class="sunlight" aria-hidden="true"></i> Daylight edge</span>
