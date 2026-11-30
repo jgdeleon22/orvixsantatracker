@@ -487,6 +487,14 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
 .globe-zoom button:hover{background:#304761}
 .maplegend .nightkey{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#ffd98a 0 18%,#26324f 55%,#0b1222 100%)}
 @media(max-width:600px){.globe-zoom{top:6px;right:6px}.globe-zoom button{width:34px;height:34px}}
+.hdr-actions{display:flex;align-items:center;gap:8px;justify-self:end}
+.music-btn{display:inline-flex;align-items:center;gap:7px}
+.music-btn svg{width:17px;height:17px}
+.ops .music-btn[aria-pressed=true]{background:#ffd38d;color:#262015;border-color:#ffd38d}
+.ops .music-btn[aria-pressed=true] svg{animation:musicBob 1.2s ease-in-out infinite}
+@keyframes musicBob{50%{transform:translateY(-2px) rotate(-6deg)}}
+@media (max-width:600px){.music-btn span{display:none}.hdr-actions{gap:6px}}
+@media (prefers-reduced-motion:reduce){.ops .music-btn[aria-pressed=true] svg{animation:none}}
 </style>
 </head>
 <body>
@@ -503,7 +511,7 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
       <span class="fc-route">NPL <i aria-hidden="true">&#9992;</i> ALL</span>
       <span class="fc-status"><span class="fc-dot" aria-hidden="true"></span><span id="hdrPhase">At the gate</span></span>
     </div>
-    <button class="share" id="share" type="button">Share tracker</button>
+    <div class="hdr-actions"><button class="share music-btn" id="musicBtn" type="button" aria-pressed="false" title="Play Christmas music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg><span>Music</span></button><button class="share" id="share" type="button">Share tracker</button></div>
   </header>
 
   <main>
@@ -1338,6 +1346,100 @@ void main(){
   }).catch(() => {});
 })();
 }
+</script>
+<script>
+// Christmas music box: public-domain carols played live with Web Audio (no recordings, nothing to download).
+(() => {
+  const btn = document.getElementById('musicBtn');
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!btn || !AC) { if (btn) btn.hidden = true; return; }
+  // Melody tokens are NOTE:length (beats); '|' separates bars; bass gives one root per bar ('-' = none).
+  const SONGS = [
+    { name: 'Jingle Bells', beat: 0.27, bells: true,
+      m: 'E4:1 E4:1 E4:2|E4:1 E4:1 E4:2|E4:1 G4:1 C4:1.5 D4:.5|E4:4|F4:1 F4:1 F4:1.5 F4:.5|F4:1 E4:1 E4:1 E4:.5 E4:.5|E4:1 D4:1 D4:1 E4:1|D4:2 G4:2|E4:1 E4:1 E4:2|E4:1 E4:1 E4:2|E4:1 G4:1 C4:1.5 D4:.5|E4:4|F4:1 F4:1 F4:1.5 F4:.5|F4:1 E4:1 E4:1 E4:.5 E4:.5|G4:1 G4:1 F4:1 D4:1|C4:4',
+      b: 'C C C C F C G G C C C C F C G C' },
+    { name: 'We Wish You a Merry Christmas', beat: 0.36,
+      m: 'D4:1|G4:1 G4:.5 A4:.5 G4:.5 F#4:.5|E4:1 E4:1 E4:1|A4:1 A4:.5 B4:.5 A4:.5 G4:.5|F#4:1 D4:1 D4:1|B4:1 B4:.5 C5:.5 B4:.5 A4:.5|G4:1 E4:1 D4:.5 D4:.5|E4:1 A4:1 F#4:1|G4:3',
+      b: '- G C D D E C D G' },
+    { name: 'Deck the Halls', beat: 0.3,
+      m: 'G4:1.5 F4:.5 E4:1 D4:1|C4:1 D4:1 E4:1 C4:1|D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5|C4:1 B3:1 C4:2|G4:1.5 F4:.5 E4:1 D4:1|C4:1 D4:1 E4:1 C4:1|D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5|C4:1 B3:1 C4:2|D4:1.5 E4:.5 F4:1 D4:1|E4:1.5 F4:.5 G4:1 D4:1|E4:.5 F#4:.5 G4:1 A4:.5 B4:.5 C5:1|B4:1 A4:1 G4:2|G4:1.5 F4:.5 E4:1 D4:1|C4:1 D4:1 E4:1 C4:1|A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5|E4:1 D4:1 C4:2',
+      b: 'C C G C C C G C G C D G C C F C' },
+    { name: 'Silent Night', beat: 0.24,
+      m: 'G4:3 A4:1 G4:2|E4:6|G4:3 A4:1 G4:2|E4:6|D5:4 D5:2|B4:6|C5:4 C5:2|G4:6|A4:4 A4:2|C5:3 B4:1 A4:2|G4:3 A4:1 G4:2|E4:6|A4:4 A4:2|C5:3 B4:1 A4:2|G4:3 A4:1 G4:2|E4:6|D5:4 D5:2|F5:3 D5:1 B4:2|C5:6|E5:6|C5:3 G4:1 E4:2|G4:3 F4:1 D4:2|C4:6',
+      b: 'C C C C G G C C F F C C F F C C G G C C C G C' },
+  ];
+  const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+  const midiOf = (n) => { const m = /^([A-G])([#b]?)(\d)$/.exec(n); return 12 * (+m[3] + 1) + PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+
+  let ctx = null, master = null, verb = null, on = false, song = 0, timer = null, voices = [];
+  function setup() {
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    // Small hall reverb from a generated impulse.
+    verb = ctx.createConvolver();
+    const len = Math.floor(ctx.sampleRate * 2.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3; }
+    verb.buffer = ir;
+    const wet = ctx.createGain(); wet.gain.value = 0.32; verb.connect(wet); wet.connect(master);
+  }
+  function out(node) { node.connect(master); node.connect(verb); }
+  function bell(t, midi, len) { // music-box tine
+    const f = hz(midi + 12), g = ctx.createGain(), ring = Math.min(2.4, 0.9 + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + ring);
+    [[1, 1], [2, 0.28], [4.02, 0.07]].forEach(([k, a]) => {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * k; og.gain.value = a;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + ring + 0.05); voices.push(o);
+    });
+    out(g);
+  }
+  function bass(t, midi, len) {
+    const g = ctx.createGain(), o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(midi);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.075, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.5, len * 0.95));
+    o.connect(g); out(g); o.start(t); o.stop(t + len + 0.1); voices.push(o);
+  }
+  let noise = null;
+  function jingle(t) { // sleigh bells
+    if (!noise) { noise = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 7000;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    s.connect(hp); hp.connect(g); out(g); s.start(t); s.stop(t + 0.3); voices.push(s);
+  }
+  function playSong() {
+    const S = SONGS[song % SONGS.length]; song++;
+    let t = ctx.currentTime + 0.25; const start = t;
+    const bars = S.m.split('|'), roots = S.b.split(' ');
+    bars.forEach((bar, k) => {
+      const notes = bar.trim().split(/\s+/).map((x) => x.split(':'));
+      const barLen = notes.reduce((a, [, d]) => a + +d, 0) * S.beat;
+      if (roots[k] && roots[k] !== '-') { bass(t, 36 + PC[roots[k]] + (PC[roots[k]] > 7 ? 0 : 12), barLen); }
+      if (S.bells) for (let b = 0; b < barLen / S.beat - 0.01; b++) jingle(t + b * S.beat);
+      notes.forEach(([n, d]) => { const len = +d * S.beat; if (n !== 'R') bell(t, midiOf(n), len); t += len; });
+    });
+    timer = setTimeout(() => { voices = []; if (on) playSong(); }, (t - start + 2) * 1000);
+  }
+  function stopAll() {
+    clearTimeout(timer); timer = null;
+    voices.forEach((v) => { try { v.stop(); } catch {} }); voices = [];
+  }
+  function set(v) {
+    on = v;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('span').textContent = on ? 'Music on' : 'Music';
+    if (on) {
+      if (!ctx) setup();
+      ctx.resume();
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.5, ctx.currentTime, 0.4);
+      if (!timer) playSong();
+    } else if (ctx) {
+      master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+      setTimeout(() => { if (!on) { stopAll(); ctx.suspend(); } }, 700);
+    }
+  }
+  btn.addEventListener('click', () => set(!on));
+  document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+})();
 </script>
 </body>
 </html>
