@@ -6,6 +6,8 @@
   if (q === 'es' || q === 'en') { saved = q; try { localStorage.setItem('santaLang', q); } catch { /* */ } }
   const lang = (saved || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en')) === 'es' ? 'es' : 'en';
   window.SANTA_LANG = lang;
+  // The Spanish URL is its own page for search engines: point its canonical at itself.
+  if (q === 'es') document.addEventListener('DOMContentLoaded', () => { const c = document.querySelector('link[rel=canonical]'); if (c) c.href = location.origin + location.pathname + '?lang=es'; });
   window.santaSetLang = (l) => { try { localStorage.setItem('santaLang', l); } catch { /* */ } const u = new URL(location.href); u.searchParams.set('lang', l); location.href = u.toString(); };
   // Header switch (added on both pages once the header exists)
   const addSwitch = () => {
@@ -159,5 +161,10 @@
     }
   });
   mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
-  document.addEventListener('DOMContentLoaded', () => { walk(document.body); document.title = document.title.replace('Write to Santa', 'Escríbele a Santa').replace('follow SLED1 on Christmas Eve', 'sigue a SLED1 en Nochebuena'); });
+  document.addEventListener('DOMContentLoaded', () => { walk(document.body); document.title = document.title.startsWith('Santa Tracker') ? 'Rastreador de Santa 2026: sigue a Santa en vivo en Nochebuena | Orvix'
+    : document.title.startsWith('Write a Letter') ? 'Escríbele una carta a Santa (gratis, Santa te responde) | Orvix Santa Tracker'
+    : document.title.replace('Write to Santa', 'Escríbele a Santa');
+    const md = document.querySelector('meta[name=description]');
+    if (md && /3D globe/.test(md.content)) md.content = 'Rastreador de Santa gratis: sigue el trineo de Santa en vivo en Nochebuena en un globo 3D, mira cuándo llega a tu ciudad, escríbele una carta a Santa y recibe respuesta, además de calendario de adviento y juegos.';
+    else if (md && /Write a letter/.test(md.content)) md.content = 'Escríbele una carta a Santa y envíala directo al Polo Norte. ¡Santa te responde! Los padres guardan cada carta en privado.'; });
 })();

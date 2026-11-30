@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orvix Santa Tracker: follow SLED1 on Christmas Eve</title>
-<meta name="description" content="Follow Santa's flight around the world on Christmas Eve: live map, the next stop, and the time he reaches you. Free, from Orvix and the Jetpal flight app.">
+<title>Santa Tracker 2026: track Santa live on Christmas Eve | Orvix</title>
+<meta name="description" content="Free Santa tracker: follow Santa's sleigh live on Christmas Eve on a 3D globe, see when Santa reaches your town, write a letter to Santa and get a reply, plus an advent calendar and games. In English and Spanish.">
 <link rel="canonical" href="https://orvixsantatracker.com/">
+<link rel="alternate" hreflang="en" href="https://orvixsantatracker.com/">
+<link rel="alternate" hreflang="es" href="https://orvixsantatracker.com/?lang=es">
+<link rel="alternate" hreflang="x-default" href="https://orvixsantatracker.com/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="Orvix Santa Tracker">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
 <meta name="theme-color" content="#0A1430">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Orvix Santa Tracker">
@@ -16,12 +23,16 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Orvix Santa Tracker over a snowy North Pole workshop under the northern lights">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orvix Santa Tracker: track Santa live on Christmas Eve">
+<meta name="twitter:description" content="Follow Santa's sleigh around the world, see when he reaches you, and write Santa a letter.">
+<meta name="twitter:image" content="https://orvixsantatracker.com/share.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://orvixsantatracker.com/#org","name":"Orvix Studios LLC","url":"https://orvixaero.com/","brand":"Orvix"},{"@type":"WebSite","@id":"https://orvixsantatracker.com/#site","name":"Orvix Santa Tracker","alternateName":["Santa Tracker","Track Santa"],"url":"https://orvixsantatracker.com/","inLanguage":["en","es"],"publisher":{"@id":"https://orvixsantatracker.com/#org"}},{"@type":"WebApplication","name":"Orvix Santa Tracker","url":"https://orvixsantatracker.com/","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":["en","es"],"audience":{"@type":"PeopleAudience","audienceType":"Families and kids"},"description":"Track Santa's sleigh live on Christmas Eve on a 3D globe, see when Santa reaches your town, write a letter to Santa and get a reply, open the advent calendar and play North Pole games. Free.","publisher":{"@id":"https://orvixsantatracker.com/#org"}}]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1430'/%3E%3Cpath d='M14 40c10 6 26 6 36-4' stroke='%237FE3C4' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='22' r='9' fill='%23C8243F'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="/i18n.js?v=3"></script>
+<script src="/i18n.js?v=4"></script>
 <link rel="stylesheet" href="/fun.css?v=5">
 <style>
 /* VOICE: a real airline ops screen that happens to track Santa: precise, warm, playful in the words.
@@ -644,7 +655,7 @@ body:has(#banner-snow:checked) .flight-dialog[open]::after{content:none;animatio
       <div class="practice" id="practice" hidden>
         <label for="scrub">Practice flight</label>
         <button type="button" id="play" class="share">Play</button>
-        <select id="speed" aria-label="Practice flight speed"><option value="600000">Slow</option><option value="240000" selected>Normal</option><option value="60000">Fast</option></select>
+        <select id="speed" aria-label="Practice flight speed"><option value="3600000">Slow</option><option value="1200000" selected>Normal</option><option value="300000">Fast</option></select>
         <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Move through Santa’s flight">
         <span id="scrubTime" style="white-space:nowrap;font-variant-numeric:tabular-nums"></span>
         <button type="button" id="liveBtn" class="share" style="min-height:36px;padding:6px 12px" hidden>Back to live</button>
@@ -1001,7 +1012,7 @@ flightDialog.addEventListener('close', () => {
 let practice = null;
 let playback = null;
 let lastPracticeRender = 0;
-let replayDuration = 240000; // the whole night in 4 minutes
+let replayDuration = 1200000; // the whole night in 20 minutes (Slow 1 hour, Fast 5 minutes)
 
 document.getElementById('speed').addEventListener('change', (e) => {
   replayDuration = Number(e.target.value);
