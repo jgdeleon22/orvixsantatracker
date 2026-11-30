@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Write to Santa · Orvix Santa Tracker</title>
+<meta name="description" content="Write a letter to Santa and mail it straight to the North Pole. Santa writes back! Parents keep every letter private.">
+<meta property="og:title" content="Write to Santa · Orvix Santa Tracker">
+<meta property="og:description" content="Mail a letter to the North Pole. Santa writes back!">
+<meta property="og:image" content="https://orvixsantatracker.com/share.png">
+<meta name="theme-color" content="#081325">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1430'/%3E%3Cpath d='M12 20h40v26H12z' fill='%23fff3dc'/%3E%3Cpath d='M12 20l20 15 20-15' fill='none' stroke='%23d6344a' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@600;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--night:#081325;--night2:#0d1d38;--panel:#101d33;--edge:#ffffff1f;--snow:#f4f8ff;--subtle:#c9d6e6;--gold:#ffd38d;--mint:#7FE3C4;--red:#d6344a;--paper:#fff8ea;--ink:#3a2a1f;--hand:"Gochi Hand","Comic Sans MS",cursive}
+*{box-sizing:border-box}
+html{background:var(--night)}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--snow);font:16px/1.5 Figtree,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -10%,#1d3c6b 0%,var(--night2) 45%,var(--night) 100%) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle at 21px 32px,#fff 0 1px,transparent 2px),radial-gradient(circle at 102px 143px,#e5f1ff 0 .8px,transparent 1.7px),radial-gradient(circle at 178px 71px,#fff 0 1.3px,transparent 2.4px);background-size:213px 181px;animation:snow 16s linear infinite}
+@keyframes snow{to{background-position:0 181px}}
+a{color:var(--gold)}
+button,input,textarea{font:inherit}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;color:var(--snow);text-decoration:none;font-weight:700;font-size:18px}
+.brand b{color:var(--gold)}
+.brand svg{width:38px;height:38px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border-radius:12px;border:1px solid transparent;cursor:pointer;font-weight:800;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:var(--gold);color:#2a1d08;box-shadow:0 8px 24px #0006}
+.btn-gold:hover{background:#ffe4ac}
+.btn-red{background:linear-gradient(180deg,#e2475c,#b8243a);color:#fff;box-shadow:0 10px 26px #b8243a55}
+.btn-red:hover{box-shadow:0 12px 30px #b8243a88}
+.btn-ghost{background:#ffffff0d;border-color:var(--edge);color:var(--snow)}
+.btn-ghost:hover{background:#ffffff1a}
+.btn[disabled]{opacity:.55;cursor:wait}
+.intro{text-align:center;padding:18px 0 6px}
+.intro h1{margin:0;font:800 clamp(32px,6vw,64px)/1.05 Unbounded,Figtree,sans-serif;letter-spacing:-.05em}
+.intro p{margin:12px auto 0;max-width:46ch;color:var(--subtle);font-size:clamp(16px,1.6vw,19px)}
+.tabs{display:flex;justify-content:center;gap:6px;margin:22px auto 26px;padding:4px;border:1px solid var(--edge);border-radius:14px;background:#0b1628cc;width:max-content;max-width:100%}
+.tabs button{border:0;background:transparent;color:var(--subtle);padding:9px 16px;border-radius:10px;font-weight:700;cursor:pointer;min-height:42px}
+.tabs button[aria-selected=true]{background:#304660;color:var(--snow)}
+[hidden]{display:none!important}
+
+/* The letter */
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+.paper{--a:#d6344a;--b:#fff;position:relative;padding:14px;border-radius:6px;background:repeating-linear-gradient(-45deg,var(--a) 0 16px,var(--b) 16px 32px,#2f7a54 32px 48px,var(--b) 48px 64px);box-shadow:0 30px 70px #000a;transform:rotate(-.4deg)}
+.paper[data-theme=reindeer]{--a:#9a6a3f}
+.paper[data-theme=snow]{--a:#4f86c6}
+.sheet{position:relative;background:var(--paper);color:var(--ink);border-radius:3px;padding:clamp(22px,4vw,46px) clamp(18px,4vw,50px) clamp(26px,4vw,44px);background-image:linear-gradient(transparent 39px,#c7d8ec88 40px);background-size:100% 40px;background-position:0 18px;font-family:var(--hand);font-size:clamp(21px,2.3vw,26px);line-height:40px}
+.stamp{position:absolute;top:18px;right:18px;width:86px;padding:7px;background:radial-gradient(circle,var(--paper) 2.6px,#fff 3.1px) -5px -5px/10px 10px;transform:rotate(4deg);filter:drop-shadow(0 2px 3px #0003)}
+.stamp div{background:linear-gradient(#0e2443,#2b4f7d);border-radius:2px;padding:4px 2px 2px;text-align:center;line-height:1}
+.stamp img{width:100%;display:block}
+.stamp small{display:block;font:800 8px Figtree,sans-serif;letter-spacing:.08em;color:#ffd38d;padding:3px 0 2px}
+.postmark{position:absolute;top:30px;right:92px;width:92px;height:92px;border:2px solid #b8243a77;border-radius:50%;display:grid;place-items:center;text-align:center;color:#b8243a99;font:800 10px/1.2 Figtree,sans-serif;letter-spacing:.06em;transform:rotate(-14deg);pointer-events:none}
+.postmark::after{content:"";position:absolute;left:84px;top:30px;width:60px;height:28px;background:repeating-linear-gradient(#b8243a77 0 2px,transparent 2px 7px)}
+.line{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;min-height:40px}
+.hand,.sheet textarea,.wish input{font:inherit;color:#1f3c88;background:transparent;border:0;border-bottom:2px dashed #1f3c8840;padding:0 4px;line-height:38px;outline:none}
+.hand:focus,.wish input:focus,.sheet textarea:focus{border-bottom-color:#d6344a}
+.hand::placeholder,.wish input::placeholder,.sheet textarea::placeholder{color:#1f3c8855}
+#childName{width:min(260px,60%)}
+.nice{display:grid;gap:2px;margin:6px 0}
+.nice input{width:100%;accent-color:#d6344a;height:28px}
+.nice-label{font-size:.95em;color:#b8243a}
+.wishes{list-style:none;margin:0;padding:0}
+.wish{display:flex;align-items:center;gap:8px;min-height:40px}
+.wish::before{content:"★";color:#e0a52b;font-size:.9em}
+.wish input{flex:1;min-width:0}
+.wish button{border:0;background:none;color:#b8243a88;font-size:22px;cursor:pointer;padding:0 6px;line-height:1}
+.add-wish{font:inherit;font-size:.85em;color:#2f7a54;background:none;border:0;cursor:pointer;padding:0;margin:2px 0}
+.sheet textarea{width:100%;min-height:160px;resize:vertical;display:block;border-bottom:0;background-image:none}
+.stickers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px;font-size:22px}
+.stickers button{border:1px dashed #3a2a1f33;background:#fff6;border-radius:8px;width:40px;height:36px;cursor:pointer}
+.stickers button:hover{background:#fff}
+.signoff{text-align:right;margin-top:6px}
+.signoff span{color:#1f3c88}
+.side{display:grid;gap:14px;position:sticky;top:16px}
+.card{background:#0e1a30e6;border:1px solid var(--edge);border-radius:16px;padding:16px}
+.card h2,.card h3{margin:0 0 8px;font-size:16px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.themes button{border:2px solid transparent;border-radius:10px;height:46px;cursor:pointer;background:repeating-linear-gradient(-45deg,var(--a) 0 8px,#fff 8px 16px,#2f7a54 16px 24px,#fff 24px 32px)}
+.themes button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px #ffd38d40}
+.muted{color:var(--subtle);font-size:14px;margin:0}
+.send{width:100%;font-size:18px;min-height:56px}
+.saved{font-size:13px;color:var(--mint);min-height:20px;margin:6px 0 0;text-align:center}
+
+/* Grown-up dialog */
+dialog{border:0;padding:0;border-radius:20px;background:var(--panel);color:var(--snow);width:min(460px,calc(100% - 24px));box-shadow:0 30px 80px #000c}
+dialog::backdrop{background:#030814d9}
+.dlg{padding:24px}
+.dlg h2{margin:0 0 6px;font:800 22px Unbounded,Figtree,sans-serif;letter-spacing:-.03em}
+.dlg p{margin:0 0 14px;color:var(--subtle)}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-weight:700;font-size:14px}
+.field input{min-height:48px;border-radius:12px;border:1px solid var(--edge);background:#0a1427;color:var(--snow);padding:10px 14px;font-size:17px}
+.field input:focus{outline:2px solid var(--gold);outline-offset:1px}
+#code{letter-spacing:.4em;font-size:22px;text-align:center}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--subtle);margin:12px 0}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--gold);flex:none}
+.err{color:#ffb4bf;font-size:14px;min-height:20px;margin:6px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.lock{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#ffd38d1f;font-size:22px;margin-bottom:10px}
+
+/* Sent + Santa's reply */
+.sent{display:grid;justify-items:center;text-align:center;padding:10px 0 30px}
+.flight{position:relative;width:100%;height:190px;overflow:hidden}
+.envelope{position:absolute;left:50%;top:60%;width:120px;height:78px;margin:-39px 0 0 -60px;background:#fff3dc;border-radius:6px;box-shadow:0 10px 30px #0008;animation:fly 2.6s cubic-bezier(.5,0,.6,1) forwards}
+.envelope::before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49%,#e9d6b4 50%) left/50% 100% no-repeat,linear-gradient(-155deg,transparent 49%,#e9d6b4 50%) right/50% 100% no-repeat;border-radius:6px}
+.envelope::after{content:"";position:absolute;left:50%;top:44%;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ef5a6d,#a81d31)}
+@keyframes fly{0%{transform:translate(0,0) rotate(0) scale(1)}25%{transform:translate(-20px,10px) rotate(-6deg) scale(1)}100%{transform:translate(min(46vw,520px),-260px) rotate(18deg) scale(.25);opacity:0}}
+.sparks{position:absolute;inset:0;background-image:radial-gradient(circle,#ffd38d 0 2px,transparent 3px);background-size:40px 40px;opacity:0;animation:sparkle 2.6s ease-out .4s}
+@keyframes sparkle{30%{opacity:.6}100%{opacity:0;transform:translate(120px,-120px)}}
+.sent h2{margin:0;font:800 clamp(24px,4vw,36px) Unbounded,Figtree,sans-serif;letter-spacing:-.04em}
+.writing{margin-top:16px;color:var(--gold);font-weight:700}
+.writing i{display:inline-block;animation:quill 1s ease-in-out infinite}
+@keyframes quill{50%{transform:rotate(-18deg) translateY(-3px)}}
+.reply{position:relative;margin:22px auto 0;width:min(720px,100%);background:linear-gradient(#fff9ef,#fff3df);color:#4a2416;border-radius:6px;padding:clamp(26px,4vw,48px);box-shadow:0 30px 70px #000a;border:10px solid #8f1d2e;outline:2px solid #e3b35c;outline-offset:-16px;text-align:left}
+.reply .crest{display:flex;align-items:center;gap:12px;border-bottom:1px solid #8f1d2e33;padding-bottom:12px;margin-bottom:14px}
+.reply .crest img{width:64px}
+.reply .crest b{display:block;font:800 18px Unbounded,Figtree,sans-serif;color:#8f1d2e;letter-spacing:-.02em}
+.reply .crest small{color:#8f1d2e99;font-weight:700;letter-spacing:.08em;font-size:11px}
+.reply .body{font-family:var(--hand);font-size:clamp(20px,2.2vw,24px);line-height:1.55;white-space:pre-wrap}
+
+/* Grown-ups area */
+.parents{max-width:820px;margin:0 auto}
+.signin{max-width:440px;margin:0 auto}
+.letters{display:grid;gap:16px}
+.lt{background:var(--paper);color:var(--ink);border-radius:12px;padding:18px 20px;box-shadow:0 14px 40px #0007;border-top:8px solid var(--red)}
+.lt header{padding:0;align-items:baseline}
+.lt h3{margin:0;font:800 19px Unbounded,Figtree,sans-serif;letter-spacing:-.03em;color:#8f1d2e}
+.lt time{font-size:13px;color:#7a6650}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{background:#fde8b8;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:600}
+.lt .msg{font-family:var(--hand);font-size:20px;white-space:pre-wrap;margin:6px 0}
+.lt details{margin-top:10px;border-top:1px dashed #3a2a1f33;padding-top:8px}
+.lt summary{cursor:pointer;font-weight:700;color:#2f7a54}
+.lt .santa{font-family:var(--hand);font-size:19px;white-space:pre-wrap;margin-top:6px}
+.lt .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.lt .actions button{border:1px solid #3a2a1f33;background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700;color:var(--ink)}
+.empty{text-align:center;color:var(--subtle);padding:30px 0}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;color:var(--subtle);font-size:14px;flex-wrap:wrap}
+.privacy{margin:46px auto 30px;max-width:820px;color:var(--subtle);font-size:14px}
+.privacy summary{cursor:pointer;font-weight:700;color:var(--snow)}
+.privacy li{margin:6px 0}
+footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
+@media (max-width:860px){.desk{grid-template-columns:1fr}.side{position:static}}
+@media (max-width:560px){.stamp{width:64px;top:12px;right:12px}.postmark{display:none}.tabs button{padding:8px 11px}}
+@media (prefers-reduced-motion:reduce){body::before,.envelope,.sparks,.writing i{animation:none}}
+@media print{
+  body{background:#fff;color:#000}body::before,header,.tabs,.intro,.side,.privacy,footer,.no-print,.sent .flight,.sent h2,.sent .row{display:none!important}
+  .paper,.reply{box-shadow:none;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="no-print">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#132a2c"/><circle cx="32" cy="35" r="17" fill="none" stroke="#ffd38d" stroke-width="3"/><path d="M32 12v6M26 14h12" stroke="#ffd38d" stroke-width="3" stroke-linecap="round"/><path d="M19 37c7 6 19 6 26-2" stroke="#a5efd1" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="41" cy="29" r="3.5" fill="#e0435c"/></svg><span>Orvix <b>Santa Tracker</b></span></a>
+    <a class="btn btn-ghost" href="/">Track Santa</a>
+  </header>
+
+  <section class="intro">
+    <h1>Write to Santa</h1>
+    <p>Your letter flies straight to the North Pole, and Santa writes back! A grown-up helps you mail it.</p>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabWrite" aria-selected="true" aria-controls="write">Write a letter</button>
+    <button role="tab" id="tabParents" aria-selected="false" aria-controls="parents">Grown-ups: read letters</button>
+  </div>
+
+  <!-- Write -->
+  <main id="write">
+    <div class="desk" id="deskView">
+      <div class="paper" id="paper" data-theme="candy">
+        <form class="sheet" id="letterForm" autocomplete="off">
+          <div class="stamp" aria-hidden="true"><div><img src="/santa-village.webp" alt=""><small>NORTH POLE</small></div></div>
+          <div class="postmark" aria-hidden="true">NORTH POLE<br>MAIL<br>★ DEC ★</div>
+          <div class="line">Dear Santa,</div>
+          <div class="line"><label for="childName">My name is</label> <input class="hand" id="childName" maxlength="30" placeholder="your first name" required></div>
+          <div class="nice">
+            <label for="niceMeter">This year I've been…</label>
+            <input type="range" id="niceMeter" min="0" max="100" value="85" step="5">
+            <span class="nice-label" id="niceLabel" aria-live="polite"></span>
+          </div>
+          <div class="line">For Christmas I wish for:</div>
+          <ul class="wishes" id="wishes"></ul>
+          <button type="button" class="add-wish" id="addWish">+ add another wish</button>
+          <div class="line"><label for="message">P.S.</label></div>
+          <textarea id="message" maxlength="1500" placeholder="Tell Santa anything! Your favorite cookies, what you did this year, a question for the reindeer…"></textarea>
+          <div class="stickers no-print" aria-label="Add a sticker">
+            <button type="button">🎄</button><button type="button">⛄</button><button type="button">🦌</button><button type="button">🍪</button><button type="button">⭐</button><button type="button">❤️</button><button type="button">🎁</button><button type="button">❄️</button>
+          </div>
+          <div class="signoff">Love, <span id="signName">me</span></div>
+        </form>
+      </div>
+      <aside class="side no-print">
+        <div class="card">
+          <h3>Pick your paper</h3>
+          <div class="themes">
+            <button type="button" data-theme="candy" style="--a:#d6344a" aria-pressed="true" aria-label="Candy cane"></button>
+            <button type="button" data-theme="reindeer" style="--a:#9a6a3f" aria-pressed="false" aria-label="Reindeer"></button>
+            <button type="button" data-theme="snow" style="--a:#4f86c6" aria-pressed="false" aria-label="Snowy"></button>
+          </div>
+        </div>
+        <div class="card">
+          <button type="button" class="btn btn-red send" id="mailBtn">✉ Mail my letter</button>
+          <p class="saved" id="saved"></p>
+          <p class="muted">A grown-up enters their email to send it. Only they can read your letters.</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="sent" id="sentView" hidden aria-live="polite">
+      <div class="flight" aria-hidden="true"><div class="sparks"></div><div class="envelope"></div></div>
+      <h2 id="sentTitle">Off to the North Pole!</h2>
+      <p class="writing" id="writing">Santa is reading your letter <i>✒️</i></p>
+      <article class="reply" id="reply" hidden>
+        <div class="crest"><img src="/santa-village.webp" alt=""><div><b>From the desk of Santa Claus</b><small>SANTA'S WORKSHOP · NORTH POLE</small></div></div>
+        <div class="body" id="replyBody"></div>
+      </article>
+      <div class="row no-print" style="justify-content:center">
+        <button type="button" class="btn btn-ghost" onclick="print()">Print Santa's letter</button>
+        <button type="button" class="btn btn-gold" id="another">Write another letter</button>
+        <button type="button" class="btn btn-ghost" id="seeAll">See all letters</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Grown-ups -->
+  <section id="parents" class="parents" hidden>
+    <div class="signin card" id="parentSignin">
+      <div class="dlg" style="padding:6px">
+        <span class="lock" aria-hidden="true">🔒</span>
+        <h2>Grown-ups only</h2>
+        <p>Sign in with the email you used to mail the letters. We'll send you a 6-digit code.</p>
+        <div id="psStep1">
+          <div class="field"><label for="pEmail">Your email</label><input id="pEmail" type="email" autocomplete="email" inputmode="email" placeholder="parent@example.com"></div>
+          <div class="row"><button type="button" class="btn btn-gold" id="pSend">Send my code</button></div>
+        </div>
+        <div id="psStep2" hidden>
+          <div class="field"><label for="pCode">Code from your email</label><input id="pCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:.4em;font-size:22px;text-align:center"></div>
+          <div class="row"><button type="button" class="btn btn-ghost" id="pBack">Back</button><button type="button" class="btn btn-gold" id="pVerify">Sign in</button></div>
+        </div>
+        <p class="err" id="pErr" role="alert"></p>
+      </div>
+    </div>
+    <div id="parentList" hidden>
+      <div class="who"><span id="whoLine"></span><button type="button" class="btn btn-ghost" id="signOut">Sign out</button></div>
+      <div class="letters" id="letters"></div>
+    </div>
+  </section>
+
+  <details class="privacy" id="privacy">
+    <summary>Privacy note for parents</summary>
+    <ul>
+      <li><b>Grown-ups mail the letters.</b> Kids don't have accounts. A parent or guardian verifies their email with a one-time code before anything is sent.</li>
+      <li><b>What we keep:</b> the parent's email, the child's first name, the wish list and message, and Santa's reply. Please don't put addresses, phone numbers or last names in a letter.</li>
+      <li><b>Who can read it:</b> only the parent who mailed it. Letters are never shown publicly, sold, or used for ads.</li>
+      <li><b>Santa's reply</b> is written by an AI service (Anthropic's Claude), which receives the letter text to write the reply and does not use it to train its models.</li>
+      <li><b>Delete anytime:</b> sign in under "Grown-ups" and delete any letter. Questions: <a href="mailto:santa@orvixaero.com">santa@orvixaero.com</a>.</li>
+      <li>Orvix Santa Tracker is a just-for-fun site from Orvix Studios. Not affiliated with NORAD.</li>
+    </ul>
+  </details>
+  <footer>Made with ❄️ by Orvix · <a href="/">Back to the Santa Tracker</a></footer>
+</div>
+
+<dialog id="grownup" aria-labelledby="gTitle">
+  <div class="dlg">
+    <span class="lock" aria-hidden="true">🔒</span>
+    <h2 id="gTitle">Grown-up time!</h2>
+    <div id="gStep1">
+      <p>To mail this letter to the North Pole, a parent or guardian enters their email. We'll send a 6-digit code.</p>
+      <div class="field"><label for="email">Parent's email</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="parent@example.com"></div>
+      <label class="check"><input type="checkbox" id="consent"> <span>I'm this child's parent or guardian, and I agree to the <a href="#privacy" id="privLink">privacy note</a>.</span></label>
+      <div class="row"><button type="button" class="btn btn-ghost" id="gCancel">Not now</button><button type="button" class="btn btn-gold" id="gSend">Send code</button></div>
+    </div>
+    <div id="gStep2" hidden>
+      <p id="gSentTo"></p>
+      <div class="field"><label for="code">6-digit code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div>
+      <div class="row"><button type="button" class="btn btn-ghost" id="gBack">Back</button><button type="button" class="btn btn-red" id="gMail">✉ Mail it!</button></div>
+    </div>
+    <div id="gStep3" hidden>
+      <p id="gSignedIn"></p>
+      <label class="check"><input type="checkbox" id="consent2"> <span>I'm this child's parent or guardian, and I agree to the <a href="#privacy">privacy note</a>.</span></label>
+      <div class="row"><button type="button" class="btn btn-ghost" id="gCancel2">Not now</button><button type="button" class="btn btn-red" id="gMail2">✉ Mail it!</button></div>
+    </div>
+    <p class="err" id="gErr" role="alert"></p>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+(() => {
+  // Santa Mail backend (public URL and anon key; letters are protected by row-level security).
+  const SB_URL = 'https://zvsmraxymejejulscptc.supabase.co', SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2c21yYXh5bWVqZWp1bHNjcHRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Mjk4MTcsImV4cCI6MjExMTUwNTgxN30.XLBBX4u-Xk8BolYtoPd7AIC_NJogJg8QZTub9X6Sjzs';
+  const ready = !SB_URL.startsWith('__') && window.supabase;
+  const sb = ready ? window.supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, storageKey: 'orvix-santa-mail' } }) : null;
+  const $ = (id) => document.getElementById(id);
+  const MAIL_URL = 'https://orvixsantatracker.com/mail/'; // picks the North Pole version of the code email
+  const DRAFT = 'santaLetterDraft';
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+
+  // ---- Letter editor ----
+  const niceWords = [[95, 'the nicest of the nice! 😇'], [80, 'super nice! 🌟'], [60, 'pretty nice 🙂'], [40, 'nice most of the time 😅'], [20, 'working on it! 🙈'], [0, 'a little naughty… but trying! 😬']];
+  const niceText = (v) => niceWords.find(([n]) => v >= n)[1];
+  function addWish(text = '', focus = false) {
+    const list = $('wishes'); if (list.children.length >= 8) return;
+    const li = document.createElement('li'); li.className = 'wish';
+    li.innerHTML = '<input maxlength="60" placeholder="a wish…" aria-label="Wish"><button type="button" aria-label="Remove wish">×</button>';
+    li.querySelector('input').value = text;
+    li.querySelector('button').onclick = () => { li.remove(); if (!list.children.length) addWish(); save(); };
+    list.appendChild(li); if (focus) li.querySelector('input').focus();
+    $('addWish').hidden = list.children.length >= 8;
+  }
+  const letter = () => ({
+    child_name: $('childName').value.trim(),
+    wishes: [...$('wishes').querySelectorAll('input')].map((i) => i.value.trim()).filter(Boolean),
+    message: $('message').value.trim(),
+    nice_meter: +$('niceMeter').value,
+    theme: $('paper').dataset.theme,
+  });
+  let saveT;
+  function save() {
+    $('signName').textContent = $('childName').value.trim() || 'me';
+    $('niceLabel').textContent = niceText(+$('niceMeter').value);
+    clearTimeout(saveT); saveT = setTimeout(() => { store.set(DRAFT, letter()); $('saved').textContent = 'Draft saved ✓'; }, 500);
+  }
+  function setTheme(t) { $('paper').dataset.theme = t; document.querySelectorAll('.themes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t))); }
+  function load(d) {
+    $('childName').value = d?.child_name || ''; $('message').value = d?.message || ''; $('niceMeter').value = d?.nice_meter ?? 85;
+    $('wishes').innerHTML = ''; (d?.wishes?.length ? d.wishes : ['', '', '']).forEach((w) => addWish(w)); setTheme(d?.theme || 'candy');
+    $('signName').textContent = $('childName').value.trim() || 'me'; $('niceLabel').textContent = niceText(+$('niceMeter').value);
+  }
+  load(store.get(DRAFT));
+  $('letterForm').addEventListener('input', save);
+  $('addWish').onclick = () => { addWish('', true); save(); };
+  document.querySelectorAll('.themes button').forEach((b) => b.onclick = () => { setTheme(b.dataset.theme); save(); });
+  document.querySelectorAll('.stickers button').forEach((b) => b.onclick = () => {
+    const ta = $('message'), s = ta.selectionStart ?? ta.value.length;
+    ta.value = ta.value.slice(0, s) + b.textContent + ta.value.slice(ta.selectionEnd ?? s); ta.focus(); ta.selectionStart = ta.selectionEnd = s + b.textContent.length; save();
+  });
+
+  // ---- Tabs ----
+  function tab(which) {
+    const w = which === 'write';
+    $('tabWrite').setAttribute('aria-selected', String(w)); $('tabParents').setAttribute('aria-selected', String(!w));
+    $('write').hidden = !w; $('parents').hidden = w;
+    if (!w) showParents();
+  }
+  $('tabWrite').onclick = () => tab('write'); $('tabParents').onclick = () => tab('parents');
+  if (location.hash === '#parents') tab('parents');
+
+  // ---- Mailing (grown-up dialog) ----
+  const dlg = $('grownup');
+  const gStep = (n) => { ['gStep1', 'gStep2', 'gStep3'].forEach((id, k) => $(id).hidden = k !== n - 1); $('gErr').textContent = ''; };
+  const busy = (btn, on, label) => { btn.disabled = on; if (label) btn.textContent = label; };
+  const friendly = (e) => {
+    const m = String(e?.message || e || '');
+    if (/rate|seconds/i.test(m)) return 'Please wait a minute before asking for another code.';
+    if (/expired|invalid|token/i.test(m)) return 'That code didn’t work. Check it, or go back for a new one.';
+    if (/mailbag/i.test(m)) return m;
+    return 'The North Pole mail is snowed in. Please try again in a moment.';
+  };
+  $('mailBtn').onclick = async () => {
+    const l = letter();
+    if (!l.child_name) { $('childName').focus(); $('saved').textContent = 'Write your name first!'; return; }
+    if (!l.wishes.length && !l.message) { $('wishes').querySelector('input')?.focus(); $('saved').textContent = 'Add a wish or a message for Santa!'; return; }
+    if (!sb) { $('saved').textContent = 'Santa’s mailroom opens very soon! Your draft is saved.'; return; }
+    const { data } = await sb.auth.getSession();
+    if (data.session) { $('gSignedIn').textContent = `Mailing as ${data.session.user.email}.`; $('consent2').checked = false; gStep(3); }
+    else { $('consent').checked = false; gStep(1); }
+    dlg.showModal();
+  };
+  $('gCancel').onclick = $('gCancel2').onclick = () => dlg.close();
+  $('privLink').onclick = () => { dlg.close(); $('privacy').open = true; };
+  $('gBack').onclick = () => gStep(1);
+  $('gSend').onclick = async () => {
+    const email = $('email').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { $('gErr').textContent = 'Please enter a valid email.'; return; }
+    if (!$('consent').checked) { $('gErr').textContent = 'Please check the box to continue.'; return; }
+    busy($('gSend'), true, 'Sending…');
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: MAIL_URL } });
+    busy($('gSend'), false, 'Send code');
+    if (error) { $('gErr').textContent = friendly(error); return; }
+    $('gSentTo').textContent = `We sent a code to ${email}. It may take a minute (check spam too).`; $('code').value = ''; gStep(2); $('code').focus();
+  };
+  async function mail(btn) {
+    busy(btn, true, 'Mailing…');
+    try {
+      const l = letter();
+      const { data: row, error } = await sb.from('santa_letters').insert({ ...l, parent_consent_at: new Date().toISOString() }).select('id').single();
+      if (error) throw error;
+      dlg.close(); store.del(DRAFT); showSent(l, row.id);
+    } catch (e) { $('gErr').textContent = friendly(e); }
+    busy(btn, false, '✉ Mail it!');
+  }
+  $('gMail').onclick = async () => {
+    const token = $('code').value.replace(/\D/g, '');
+    if (token.length !== 6) { $('gErr').textContent = 'Enter the 6-digit code from your email.'; return; }
+    busy($('gMail'), true, 'Checking…');
+    const { error } = await sb.auth.verifyOtp({ email: $('email').value.trim(), token, type: 'email' });
+    if (error) { busy($('gMail'), false, '✉ Mail it!'); $('gErr').textContent = friendly(error); return; }
+    mail($('gMail'));
+  };
+  $('gMail2').onclick = () => { if (!$('consent2').checked) { $('gErr').textContent = 'Please check the box to continue.'; return; } mail($('gMail2')); };
+
+  // ---- Sent + Santa writes back ----
+  async function showSent(l, id) {
+    $('deskView').hidden = true; $('sentView').hidden = false; $('reply').hidden = true; $('writing').hidden = false;
+    $('sentTitle').textContent = `Off to the North Pole, ${l.child_name}!`;
+    scrollTo({ top: 0, behavior: 'smooth' });
+    const started = Date.now();
+    let reply = '';
+    try {
+      const { data, error } = await sb.functions.invoke('santa-reply', { body: { letter_id: id } });
+      if (error) throw error; reply = data.reply;
+    } catch { reply = `Dear ${l.child_name},\n\nYour letter arrived safely at the North Pole! The elves are so busy that I'll write back very soon. A grown-up can find my reply under "Grown-ups: read letters."\n\nLove,\nSanta`; }
+    await new Promise((r) => setTimeout(r, Math.max(0, 3200 - (Date.now() - started))));
+    $('sentTitle').textContent = 'Santa wrote back!'; $('writing').hidden = true;
+    $('replyBody').textContent = reply; $('reply').hidden = false;
+  }
+  $('another').onclick = () => { load(null); $('sentView').hidden = true; $('deskView').hidden = false; $('childName').focus(); };
+  $('seeAll').onclick = () => { $('sentView').hidden = true; $('deskView').hidden = false; load(null); tab('parents'); };
+
+  // ---- Grown-ups area ----
+  let pEmail = '';
+  async function showParents() {
+    if (!sb) { $('parentSignin').hidden = false; $('parentList').hidden = true; $('pErr').textContent = 'Santa’s mailroom opens very soon!'; return; }
+    const { data } = await sb.auth.getSession();
+    $('parentSignin').hidden = !!data.session; $('parentList').hidden = !data.session;
+    if (data.session) listLetters(data.session.user.email);
+  }
+  $('pSend').onclick = async () => {
+    pEmail = $('pEmail').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(pEmail)) { $('pErr').textContent = 'Please enter a valid email.'; return; }
+    busy($('pSend'), true, 'Sending…');
+    const { error } = await sb.auth.signInWithOtp({ email: pEmail, options: { shouldCreateUser: false, emailRedirectTo: MAIL_URL } });
+    busy($('pSend'), false, 'Send my code');
+    if (error && !/signups not allowed|not found/i.test(error.message)) { $('pErr').textContent = friendly(error); return; }
+    $('pErr').textContent = ''; $('psStep1').hidden = true; $('psStep2').hidden = false; $('pCode').focus();
+  };
+  $('pBack').onclick = () => { $('psStep1').hidden = false; $('psStep2').hidden = true; $('pErr').textContent = ''; };
+  $('pVerify').onclick = async () => {
+    busy($('pVerify'), true, 'Checking…');
+    const { error } = await sb.auth.verifyOtp({ email: pEmail, token: $('pCode').value.replace(/\D/g, ''), type: 'email' });
+    busy($('pVerify'), false, 'Sign in');
+    if (error) { $('pErr').textContent = friendly(error); return; }
+    $('pErr').textContent = ''; showParents();
+  };
+  $('signOut').onclick = async () => { await sb.auth.signOut(); $('psStep1').hidden = false; $('psStep2').hidden = true; showParents(); };
+  async function listLetters(email) {
+    $('whoLine').textContent = `Signed in as ${email}`;
+    const box = $('letters'); box.innerHTML = '<p class="empty">Opening the mailbag…</p>';
+    const { data, error } = await sb.from('santa_letters').select('id, child_name, wishes, message, nice_meter, reply, created_at').order('created_at', { ascending: false });
+    if (error) { box.innerHTML = '<p class="empty">Couldn’t open the mailbag. Try again in a moment.</p>'; return; }
+    if (!data.length) { box.innerHTML = '<p class="empty">No letters yet. Help your little one write one!</p>'; return; }
+    box.innerHTML = '';
+    for (const l of data) {
+      const card = document.createElement('article'); card.className = 'lt';
+      card.innerHTML = '<header><h3></h3><time></time></header><div class="chips"></div><p class="msg"></p><details><summary>Santa’s reply</summary><div class="santa"></div></details><div class="actions"><button type="button" data-act="print">Print</button><button type="button" data-act="del">Delete</button></div>';
+      card.querySelector('h3').textContent = `${l.child_name}’s letter`;
+      card.querySelector('time').textContent = new Date(l.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+      const chips = card.querySelector('.chips');
+      l.wishes.forEach((w) => { const s = document.createElement('span'); s.textContent = '★ ' + w; chips.appendChild(s); });
+      if (l.nice_meter != null) { const s = document.createElement('span'); s.textContent = `Nice-o-meter ${l.nice_meter}%`; s.style.background = '#d9f2e6'; chips.appendChild(s); }
+      card.querySelector('.msg').textContent = l.message;
+      if (!l.message) card.querySelector('.msg').remove();
+      card.querySelector('.santa').textContent = l.reply || 'Santa is still writing…';
+      card.querySelector('[data-act=print]').onclick = () => { card.querySelector('details').open = true; const w = open('', '_blank'); if (!w) return; w.document.write(`<title>${card.querySelector('h3').textContent}</title><body style="font:18px Georgia,serif;max-width:640px;margin:40px auto;white-space:pre-wrap"></body>`); w.document.body.textContent = `${card.querySelector('h3').textContent}\n\nWishes: ${l.wishes.join(', ')}\n\n${l.message}\n\n— Santa’s reply —\n\n${l.reply || ''}`; w.print(); };
+      card.querySelector('[data-act=del]').onclick = async (e) => {
+        if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Tap again to delete forever'; return; }
+        const { error: de } = await sb.from('santa_letters').delete().eq('id', l.id);
+        if (!de) card.remove(); if (!box.children.length) box.innerHTML = '<p class="empty">No letters yet.</p>';
+      };
+      box.appendChild(card);
+    }
+  }
+})();
+</script>
+</body>
+</html>
