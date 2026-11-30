@@ -490,6 +490,8 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
 .hdr-actions{display:flex;align-items:center;gap:8px;justify-self:end}
 .music-btn{display:inline-flex;align-items:center;gap:7px}
 .music-btn svg{width:17px;height:17px}
+.ops .music-btn.pending{animation:musicHint 2.4s ease-in-out infinite}
+@keyframes musicHint{50%{box-shadow:0 0 0 4px #ffd38d33;border-color:#ffd38dcc}}
 .ops .music-btn[aria-pressed=true]{background:#ffd38d;color:#262015;border-color:#ffd38d}
 .ops .music-btn[aria-pressed=true] svg{animation:musicBob 1.2s ease-in-out infinite}
 @keyframes musicBob{50%{transform:translateY(-2px) rotate(-6deg)}}
@@ -1437,7 +1439,26 @@ void main(){
       setTimeout(() => { if (!on) { stopAll(); ctx.suspend(); } }, 700);
     }
   }
-  btn.addEventListener('click', () => set(!on));
+  // On by default: browsers only allow sound after the visitor's first click, tap or key press,
+  // so start then. Turning it off is remembered for the next visit.
+  const store = (v) => { try { v ? localStorage.removeItem('santaMusic') : localStorage.setItem('santaMusic', 'off'); } catch {} };
+  let wantsMusic = true; try { wantsMusic = localStorage.getItem('santaMusic') !== 'off'; } catch {}
+  const evs = ['pointerdown', 'keydown', 'touchend'];
+  const unlock = (e) => {
+    if (btn.contains(e.target)) return; // the button's own click handles itself
+    evs.forEach((n) => document.removeEventListener(n, unlock, true));
+    btn.classList.remove('pending');
+    if (!on && wantsMusic) set(true);
+  };
+  btn.addEventListener('click', () => {
+    evs.forEach((n) => document.removeEventListener(n, unlock, true)); btn.classList.remove('pending');
+    wantsMusic = !on; store(wantsMusic); set(!on);
+  });
+  if (wantsMusic) {
+    setup();
+    if (ctx.state === 'running') set(true);
+    else { btn.classList.add('pending'); evs.forEach((n) => document.addEventListener(n, unlock, true)); }
+  }
   document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; document.hidden ? ctx.suspend() : ctx.resume(); });
 })();
 </script>
