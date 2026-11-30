@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@600;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fun.css?v=2">
 <style>
 :root{--night:#081325;--night2:#0d1d38;--panel:#101d33;--edge:#ffffff1f;--snow:#f4f8ff;--subtle:#c9d6e6;--gold:#ffd38d;--mint:#7FE3C4;--red:#d6344a;--paper:#fff8ea;--ink:#3a2a1f;--hand:"Gochi Hand","Comic Sans MS",cursive}
 *{box-sizing:border-box}
@@ -239,6 +240,7 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
       </article>
       <div class="row no-print" style="justify-content:center">
         <button type="button" class="btn btn-ghost" id="printReply">🖨 Print Santa's letter</button>
+        <button type="button" class="btn btn-red" id="certBtn">🏅 Get my Nice List certificate</button>
         <button type="button" class="btn btn-gold" id="another">Write another letter</button>
         <button type="button" class="btn btn-ghost" id="seeAll">See all letters</button>
       </div>
@@ -436,7 +438,9 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
   $('gMail2').onclick = () => { if (!$('consent2').checked) { $('gErr').textContent = 'Please check the box to continue.'; return; } mail($('gMail2')); };
 
   // ---- Sent + Santa writes back ----
+  let lastLetter = null;
   async function showSent(l, id) {
+    lastLetter = l;
     $('deskView').hidden = true; $('sentView').hidden = false; $('reply').hidden = true; $('writing').hidden = false; document.querySelector('.flight').hidden = false;
     $('sentTitle').textContent = `Off to the North Pole, ${l.child_name}!`;
     scrollTo({ top: 0, behavior: 'smooth' });
@@ -450,6 +454,7 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
     $('sentTitle').textContent = 'Santa wrote back!'; $('writing').hidden = true; document.querySelector('.flight').hidden = true;
     $('replyBody').textContent = reply; $('reply').hidden = false;
   }
+  $('certBtn').onclick = () => window.OrvixFun?.certificate({ name: lastLetter?.child_name || '', nice: lastLetter?.nice_meter || 95 });
   $('another').onclick = () => { load(null); $('sentView').hidden = true; $('deskView').hidden = false; $('childName').focus(); };
   $('seeAll').onclick = () => { $('sentView').hidden = true; $('deskView').hidden = false; load(null); tab('parents'); };
 
@@ -508,5 +513,6 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
   }
 })();
 </script>
+<script src="/fun.js?v=2" defer></script>
 </body>
 </html>
