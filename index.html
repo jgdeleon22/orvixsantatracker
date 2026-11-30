@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a real airline ops screen that happens to track Santa: precise, warm, playful in the words.
    IDEA: SLED1's live flight page, like checking a flight you love.
@@ -294,15 +295,63 @@ footer{margin-top:0}
 @media(prefers-reduced-motion:reduce){#sleigh.in-flight .flight-team{animation:none}}
 /* Planned route lines hidden (Jorge, Nov 29): the map shows only the flown trail and the stops. */
 .plan{display:none}
+
+/* Departures board + ops header (Claude, Nov 29). Board = an airport flight board: black panel, flap-style rows, warm amber text. */
+header.bar.ops{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 0;border:0}
+.ops .brand{gap:12px}
+.ops .brand svg{flex:0 0 42px;width:42px;height:42px}
+.brand-name{font:600 19px/1.1 Figtree,system-ui,sans-serif;color:var(--snow);letter-spacing:-.01em}
+.brand-name b{font-weight:800;color:var(--gold)}
+.flightchip{justify-self:center;display:flex;align-items:center;gap:14px;background:#081113;border:1px solid var(--edge);border-radius:12px;padding:7px 14px;font:600 15px/1 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ffc861}
+.fc-code{color:var(--snow)}
+.fc-route i{font-style:normal;color:var(--mint);margin:0 4px}
+.fc-status{display:inline-flex;align-items:center;gap:7px;color:var(--mint)}
+.fc-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.ops .share{background:transparent;border:1px solid #ffd38d66;color:var(--gold);border-radius:10px;font-weight:700}
+.ops .share:hover{background:#ffd38d1a}
+
+.fids{background:#05090a;border:1px solid #1e3033;border-radius:18px;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff0d,0 18px 50px #0006}
+.fids-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:18px 20px 14px;border-bottom:3px solid #ffc861}
+.fids-title{display:block;font:700 clamp(30px,4vw,44px)/1 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffc861}
+.fids-sub{display:block;margin-top:6px;color:#9fb3ad;font-size:14px}
+.fids-clock{white-space:nowrap;font:600 clamp(22px,3vw,32px)/1 'Barlow Condensed',Figtree,sans-serif;color:var(--snow);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.fids-head,.fl{display:grid;grid-template-columns:120px minmax(0,1fr) 90px 100px 150px;gap:14px;align-items:center;padding:0 20px}
+.fids-head{padding-block:10px;font:600 13px 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7f948e;background:#0b1214}
+.fl{min-height:58px;border-top:1px solid #142124;font-family:'Barlow Condensed',Figtree,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#ffc861;position:relative}
+.fl:nth-child(odd){background:#070d0e}
+.fl{background-image:linear-gradient(transparent calc(50% - 1px),#0000009e calc(50% - 1px),#0000009e 50%,#ffffff08 50%,#ffffff08 calc(50% + 1px),transparent calc(50% + 1px))}
+.fl-t b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fl-t small{display:block;font-size:12px;color:#7f948e;letter-spacing:.12em}
+.fl-d{font-size:22px;font-weight:600;color:#fff1d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-d em{display:inline-block;margin-left:10px;font-style:normal;font-size:12px;letter-spacing:.1em;color:#05090a;background:var(--gold);border-radius:4px;padding:2px 6px;vertical-align:middle}
+.fl-f,.fl-l{font-size:19px;font-weight:500;color:#cfd8d4;font-variant-numeric:tabular-nums}
+.fl-s{display:inline-flex;align-items:center;gap:8px;font-size:18px;font-weight:700;justify-self:start}
+.fl-s i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.fl-s.done{color:#6ee7a8}
+.fl-s.now{color:#ffc861}
+.fl-s.now i{box-shadow:0 0 10px #ffc861;animation:fidsBlink 1.2s steps(2,start) infinite}
+.fl-s.next{color:#6f8580}
+.fl.gone .fl-t b,.fl.gone .fl-d{color:#8fa39d}
+.fl.you{background:#1c2a1f;box-shadow:inset 4px 0 0 var(--gold)}
+.fids-note{margin:0;padding:12px 20px;color:#7f948e;font-size:13px;border-top:1px solid #142124}
+@keyframes fidsBlink{to{visibility:hidden}}
+@media (max-width:900px){header.bar.ops{grid-template-columns:auto auto}.flightchip{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:space-between}}
+@media (max-width:600px){.hide-s{display:none}.fids-head,.fl{grid-template-columns:78px minmax(0,1fr) auto;gap:10px;padding:0 12px}.fl-t b{font-size:18px}.fl-d{font-size:18px;white-space:normal}.fl-d em{display:block;margin:4px 0 0;width:max-content}.fl-s{font-size:15px}.fids-top{padding:14px 12px 12px}.flightchip{font-size:13px;gap:10px;padding:7px 10px}.brand-name{font-size:17px}.ops .share{padding:8px 12px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.fl-s.now i{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="bar">
-    <a class="brand" href="/">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14244F"/><path d="M12 42c11 7 28 6 38-6" stroke="#7FE3C4" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="46" cy="22" r="9" fill="#C8243F"/><circle cx="46" cy="22" r="3.5" fill="#FFD36E"/></svg>
-      <span>Orvix Santa Tracker<small>Flight SLED1 · North Pole to everywhere</small></span>
+  <header class="bar ops">
+    <a class="brand" href="/" aria-label="Orvix Santa Tracker home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#132a2c"/><circle cx="32" cy="35" r="17" fill="none" stroke="#ffd38d" stroke-width="3"/><path d="M32 12v6M26 14h12" stroke="#ffd38d" stroke-width="3" stroke-linecap="round"/><path d="M19 37c7 6 19 6 26-2" stroke="#a5efd1" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="41" cy="29" r="3.5" fill="#e0435c"/></svg>
+      <span class="brand-name">Orvix <b>Santa Tracker</b></span>
     </a>
+    <div class="flightchip" aria-live="off">
+      <span class="fc-code">SLED1</span>
+      <span class="fc-route">NPL <i aria-hidden="true">&#9992;</i> ALL</span>
+      <span class="fc-status"><span class="fc-dot" aria-hidden="true"></span><span id="hdrPhase">At the gate</span></span>
+    </div>
     <button class="share" id="share" type="button">Share tracker</button>
   </header>
 
@@ -399,9 +448,15 @@ footer{margin-top:0}
   </div>
 
   <section id="board-sec">
-    <h2>Delivery board</h2>
-    <p class="lead">Santa arrives around midnight at each stop. Board times are shown in <span id="tzName"></span>.</p>
-    <div class="board" id="board"></div>
+    <div class="fids" role="table" aria-label="Santa's stops tonight">
+      <div class="fids-top">
+        <div><span class="fids-title">Departures</span><span class="fids-sub">Flight SLED1 &middot; times in <span id="tzName"></span></span></div>
+        <span class="fids-clock" id="fidsClock" aria-hidden="true"></span>
+      </div>
+      <div class="fids-head" role="row"><span role="columnheader">Your time</span><span role="columnheader">Destination</span><span role="columnheader" class="hide-s">Flight</span><span role="columnheader" class="hide-s">Local</span><span role="columnheader">Status</span></div>
+      <div id="board" role="rowgroup"></div>
+      <p class="fids-note">Santa reaches each stop around local midnight. Just for fun from Orvix.</p>
+    </div>
   </section>
 
   <section>
@@ -621,12 +676,16 @@ function drawSleigh(t) {
 // Departure board.
 function board(t) {
   const rows = STOPS.map((s, i) => {
-    const at = atStop(s); const done = t >= at; const isNext = !done && (i === 0 || t >= atStop(STOPS[i - 1]));
+    const at = atStop(s); const done = t >= at; const isNext = !done && t >= DEP && (i === 0 || t >= atStop(STOPS[i - 1]));
     const mine = Math.abs(at - youMid) < 30 * MIN;
-    const st = done ? '<span class="st done">Delivered</span>' : isNext && t >= DEP ? '<span class="st now">En route</span>' : '<span class="st next">Scheduled</span>';
-    return `<div class="row${mine ? ' you-row' : ''}"><span class="t">${dayHm(at)}</span><span class="c">${s.city}<small>${mine ? 'Your time zone' : 'Local midnight'}</small></span>${st}</div>`;
+    const [cls, label] = done ? ['done', 'Delivered'] : isNext ? ['now', 'En route'] : t >= at - 60 * MIN && t >= DEP ? ['now', 'Boarding'] : ['next', 'Scheduled'];
+    const time = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const day = new Date(at).toLocaleDateString([], { weekday: 'short' });
+    return `<div class="fl${mine ? ' you' : ''}${done ? ' gone' : ''}" role="row"><span class="fl-t" role="cell"><b>${time}</b><small>${day}</small></span><span class="fl-d" role="cell">${s.city}${mine ? '<em>Your time zone</em>' : ''}</span><span class="fl-f hide-s" role="cell">SLED1</span><span class="fl-l hide-s" role="cell">12:00 AM</span><span class="fl-s ${cls}" role="cell"><i aria-hidden="true"></i>${label}</span></div>`;
   });
   $('board').innerHTML = rows.join('');
+  const ph = document.getElementById('phase'); if (ph) $('hdrPhase').textContent = ph.textContent;
+  $('fidsClock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
 // Move the existing map into a modal so its flight state and controls stay in sync.
