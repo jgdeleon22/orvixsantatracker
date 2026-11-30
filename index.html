@@ -1223,13 +1223,14 @@ void main(){
     const r = box.getBoundingClientRect();
     dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
-    if (w !== W || h !== H) { W = cv.width = ov.width = w; H = cv.height = ov.height = h; lastKey = ''; }
+    if (w !== cv.width || h !== cv.height || w !== W || h !== H) { W = cv.width = ov.width = w; H = cv.height = ov.height = h; lastKey = ''; }
   }
   new ResizeObserver(size).observe(box);
 
   function frame(now) {
     requestAnimationFrame(frame);
     if (!ready) return;
+    size(); // keep the drawing surface matched to the box (layout, zoom and DPR changes)
     const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
     const t = practice ?? Date.now();
     const flying = t >= DEP && t < ARR;
