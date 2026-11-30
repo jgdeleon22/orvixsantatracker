@@ -334,6 +334,27 @@ header.bar.ops{display:grid;grid-template-columns:auto 1fr auto;align-items:cent
 .nx.live .nx-s{color:var(--mint);font-weight:600}
 .nx.all{display:block;color:var(--mint);font-weight:600}
 @media (max-width:760px){.spot{grid-template-columns:1fr}}
+/* Midnight navy surfaces frame the pine-green flight map. */
+:root{--night:#0a1222;--panel:#172337;--card:#1e2e44;--edge:#a7bdd032;--line:#a7bdd032;--subtle:#b9c8d8;--muted:#b9c8d8}
+body{background:radial-gradient(ellipse at 90% 0,#21344c 0,transparent 42rem),var(--night)}
+.brand small,.hero-title p{color:#e0e9f5}
+.hero-title{background-image:linear-gradient(90deg,#081325f5 1%,#081325bd 35%,#08132522 70%),var(--workshop-art)}
+.flightchip,.map-modes,.mapbox .follow-label,.maplabel{background:#101b2ceb}
+.share,.expand-map{background:#223349}
+.share:hover,.expand-map:hover{background:#304761}
+.map-modes button[aria-pressed=true]{background:#304660;color:var(--snow);box-shadow:inset 0 0 0 1px var(--edge)}
+.maplegend,.delivery-log,.practice{background:#131f32;color:var(--subtle)}
+.jump-control select{background-color:#223349}
+.status{background:radial-gradient(ellipse at 100% 0,#2a3b54,transparent 70%),var(--panel)}
+.chip{background:#101d30;border-color:var(--edge)}
+.you{background:linear-gradient(145deg,#26344c,#142033)}
+.stat,.spot-next{background:var(--panel)}
+.nx{background:#111d2e}
+.nx.live{background:#1a2d3c}
+.row:nth-child(even){background:#142033}
+.row.you-row{background:#24334a}
+.jetpal{background:linear-gradient(115deg,#17263a,#24374f)}
+@media(max-width:600px){.hero-title{background-image:linear-gradient(90deg,#081325f7,#08132598 59%,#08132522),var(--workshop-art)}}
 </style>
 </head>
 <body>
