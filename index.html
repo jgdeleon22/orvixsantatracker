@@ -480,6 +480,7 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
 .mapbox.globe-on #earth{cursor:grab;touch-action:pan-y}
 .mapbox.globe-on #earth.dragging{cursor:grabbing}
 .mapbox.has-earth .delivered{stroke-width:1.6;opacity:.75}
+.mapbox.flat-zoomed:not(.globe-on) #map{cursor:grab}.mapbox.panning #map{cursor:grabbing}
 .globe-zoom{position:absolute;top:12px;right:12px;display:grid;gap:6px}
 .globe-zoom[hidden]{display:none}
 .globe-zoom button{width:38px;height:38px;border-radius:10px;border:1px solid var(--edge);background:#101b2ceb;color:var(--snow);font:700 20px/1 Figtree,system-ui,sans-serif;cursor:pointer}
@@ -831,20 +832,24 @@ function setMapView(follow) {
 $('worldView').addEventListener('click', () => setMapView(false));
 $('followView').addEventListener('click', () => setMapView(true));
 
+let flatZ = 1, flatC = [500, 230.5]; // flat-map wheel zoom and pan
 function drawSleigh(t) {
   const { pos, i } = where(t);
   const [x, y] = xy(pos.lat, pos.lon);
   const next = legs[i + 1];
   const eastbound = !next || t <= legTimes[0] || (next.lon - legs[i].lon + 540) % 360 - 180 >= 0;
-  const scale = following ? 1 : .72;
+  const scale = following ? 1 : .72 / Math.sqrt(flatZ);
   $('sleighArt').setAttribute('transform', `scale(${eastbound ? scale : -scale} ${scale})`);
   // In overview mode inset the single marker as it reaches either map edge.
-  const markerX = following ? x : Math.max(eastbound ? 24 : 88, Math.min(eastbound ? W - 88 : W - 24, x));
+  const markerX = following || flatZ > 1 ? x : Math.max(eastbound ? 24 : 88, Math.min(eastbound ? W - 88 : W - 24, x));
   $('sleigh').setAttribute('transform', `translate(${markerX} ${y})`);
   const zoomWidth = 480;
   const zoomHeight = zoomWidth * 425 / 1000;
   const top = Math.max(18, Math.min(443 - zoomHeight, y - zoomHeight / 2));
-  $('map').setAttribute('viewBox', following ? `${x - zoomWidth / 2} ${top} ${zoomWidth} ${zoomHeight}` : '0 18 1000 425');
+  const fw = 1000 / flatZ, fh = 425 / flatZ;
+  const fx = Math.max(fw / 2, Math.min(1000 - fw / 2, flatC[0])), fy = Math.max(18 + fh / 2, Math.min(443 - fh / 2, flatC[1]));
+  flatC = [fx, fy];
+  $('map').setAttribute('viewBox', following ? `${x - zoomWidth / 2} ${top} ${zoomWidth} ${zoomHeight}` : `${fx - fw / 2} ${fy - fh / 2} ${fw} ${fh}`);
 }
 
 // Departure board.
@@ -1276,6 +1281,32 @@ void main(){
   zoomUI.innerHTML = '<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';
   zoomUI.children[0].addEventListener('click', () => zoomBy(1.4));
   zoomUI.children[1].addEventListener('click', () => zoomBy(1 / 1.4));
+
+  // Mouse wheel zoom: globe zooms in place; the flat map zooms toward the cursor and can be dragged when zoomed.
+  box.addEventListener('wheel', (e) => {
+    if (following || e.ctrlKey) return;
+    e.preventDefault();
+    const f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018));
+    if (g.on) { zoomBy(f); g.userAt = performance.now(); return; }
+    const m = svg.getScreenCTM(); if (!m) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const z0 = flatZ, z1 = Math.max(1, Math.min(6, z0 * f));
+    if (z1 === z0) return;
+    flatC = [pt.x + (flatC[0] - pt.x) * z0 / z1, pt.y + (flatC[1] - pt.y) * z0 / z1];
+    flatZ = z1; box.classList.toggle('flat-zoomed', flatZ > 1); render();
+  }, { passive: false });
+  let pan = null;
+  svg.addEventListener('pointerdown', (e) => { if (g.on || following || flatZ <= 1) return; pan = { x: e.clientX, y: e.clientY }; svg.setPointerCapture(e.pointerId); box.classList.add('panning'); });
+  svg.addEventListener('pointermove', (e) => {
+    if (!pan) return;
+    const r = svg.getBoundingClientRect(), u = Math.max((1000 / flatZ) / r.width, (425 / flatZ) / r.height);
+    flatC = [flatC[0] - (e.clientX - pan.x) * u, flatC[1] - (e.clientY - pan.y) * u];
+    pan = { x: e.clientX, y: e.clientY }; render();
+  });
+  const panEnd = () => { pan = null; box.classList.remove('panning'); };
+  svg.addEventListener('pointerup', panEnd); svg.addEventListener('pointercancel', panEnd);
+  svg.addEventListener('dblclick', () => { if (!g.on && !following && flatZ > 1) { flatZ = 1; box.classList.remove('flat-zoomed'); render(); } });
+  $('worldView').addEventListener('click', () => { flatZ = 1; box.classList.remove('flat-zoomed'); render(); });
 
   const globeBtn = document.createElement('button');
   globeBtn.type = 'button'; globeBtn.id = 'globeView'; globeBtn.textContent = 'Globe'; globeBtn.setAttribute('aria-pressed', 'false');
