@@ -521,6 +521,14 @@ body:has(#banner-snow:checked) .flight-dialog[open]::after{content:none;animatio
 .mail-banner:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (max-width:600px){.mail-banner{border-radius:16px;margin-bottom:14px}}
 @media (prefers-reduced-motion:reduce){.mail-banner{transition:none}.mail-banner:hover{transform:none}}
+#youPin .you-halo{fill:#5cc8ff2e;stroke:#5cc8ff;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:youPulse 2.4s ease-in-out infinite}
+#youPin .you-dot{fill:#5cc8ff;stroke:#06111f;stroke-width:1.2}
+#youPin .you-label{font:800 9px Figtree,system-ui,sans-serif;fill:#eaf7ff;text-anchor:middle;paint-order:stroke;stroke:#06111f;stroke-width:2.6px;stroke-linejoin:round}
+@keyframes youPulse{50%{transform:scale(1.35);opacity:.6}}
+.maplegend .youkey{width:9px;height:9px;background:#5cc8ff;box-shadow:0 0 0 3px #5cc8ff33}
+.you-exact{border:1px solid var(--edge);background:#ffffff0d;color:var(--snow);border-radius:999px;padding:5px 12px;font:700 13px Figtree,system-ui,sans-serif;cursor:pointer;min-height:32px}
+.you-exact:hover{background:#ffffff1a}
+@media (prefers-reduced-motion:reduce){#youPin .you-halo{animation:none}}
 </style>
 </head>
 <body>
@@ -590,6 +598,7 @@ body:has(#banner-snow:checked) .flight-dialog[open]::after{content:none;animatio
         <g id="trail"></g>
         <g id="stops"></g>
         <image id="village" href="santa-village.webp" width="46" height="47.3" aria-hidden="true"/>
+        <g id="youPin" display="none" aria-hidden="true"><circle class="you-halo" r="7"/><circle class="you-dot" r="3.2"/><text class="you-label" y="-10">You</text></g>
         <circle id="deliveryRing" class="delivery-ring" r="5"/>
         </g>
         <g id="mapWrap" aria-hidden="true" visibility="hidden">
@@ -617,6 +626,8 @@ body:has(#banner-snow:checked) .flight-dialog[open]::after{content:none;animatio
         <span><i class="gifted" aria-hidden="true"></i> Delivered</span>
         <span><i aria-hidden="true"></i> Next stop</span>
         <span class="solar-key"><i class="sunlight" aria-hidden="true"></i> Daylight edge</span>
+        <span id="youKey" hidden><i class="youkey" aria-hidden="true"></i> <span id="youKeyText">You</span></span>
+        <button type="button" id="youExact" class="you-exact" hidden title="Your location stays on this device. It is never sent or saved.">📍 Use my exact location</button>
       </div>
       <dl class="delivery-log">
         <div><dt>Last delivery</dt><dd id="lastDelivery">Awaiting takeoff</dd></div>
@@ -874,6 +885,37 @@ $('followView').addEventListener('click', () => setMapView(true));
 // Santa's village at the North Pole: shown before takeoff and after landing, in place of the parked sleigh.
 { const [vx, vy] = xy(POLE_OUT.lat, POLE_OUT.lon), v = $('village');
   v.setAttribute('x', Math.max(4, vx - 23)); v.setAttribute('y', Math.max(18 + 2, vy - 37)); }
+// "You" pin: approximate from the visitor's time zone, or exact if they choose to share it.
+// The location is only used in this browser; it is never sent or stored.
+let YOU = null;
+function setYou(lat, lon, exact) {
+  YOU = { lat, lon, exact };
+  const [x, y] = xy(lat, lon), pin = $('youPin');
+  pin.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); pin.removeAttribute('display');
+  $('youKey').hidden = false;
+  $('youKeyText').textContent = exact ? 'You' : 'You (about, from your time zone)';
+  $('youExact').hidden = exact || !navigator.geolocation;
+}
+function exactYou(asked) {
+  if (!navigator.geolocation) return;
+  if (asked) $('youExact').textContent = '📍 Finding you…';
+  navigator.geolocation.getCurrentPosition(
+    (p) => setYou(+p.coords.latitude.toFixed(3), +p.coords.longitude.toFixed(3), true),
+    () => { if (asked) $('youExact').textContent = '📍 Location not shared'; },
+    { maximumAge: 600000, timeout: 15000 });
+}
+{
+  const tzCity = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').split('/').pop().replace(/_/g, ' ').toLowerCase();
+  let best = null;
+  if (tzCity) STOPS.forEach((st) => { if (st.name.toLowerCase() === tzCity && (!best || st.pop > best.pop)) best = st; });
+  if (!best) { // biggest place whose midnight matches the visitor's clock
+    const off = -new Date(new Date().getFullYear(), 11, 25).getTimezoneOffset();
+    STOPS.forEach((st) => { if (Math.abs(st.offset - off) <= 30 && (!best || st.pop > best.pop)) best = st; });
+  }
+  if (best) setYou(best.lat, best.lon, false);
+  $('youExact').addEventListener('click', () => exactYou(true));
+  navigator.permissions?.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') exactYou(false); }).catch(() => {});
+}
 let flatZ = 1, flatC = [500, 230.5]; // flat-map wheel zoom and pan
 function drawSleigh(t) {
   const { pos, i } = where(t);
@@ -1247,7 +1289,7 @@ void main(){
     const minute = Math.floor(t / (flying || practice !== null ? 1000 : MIN));
     const vb = svg.viewBox.baseVal;
     const key = g.on
-      ? ['G', W, H, g.lat.toFixed(3), g.lon.toFixed(3), g.zoom, minute, doneCount(t), Math.round(t / 1000)].join()
+      ? ['G', W, H, g.lat.toFixed(3), g.lon.toFixed(3), g.zoom, minute, doneCount(t), Math.round(t / 1000), YOU ? YOU.lat + '/' + YOU.lon : ''].join()
       : ['F', W, H, vb.x.toFixed(2), vb.y.toFixed(2), vb.width.toFixed(2), following, minute].join();
     if (key === lastKey) return;
     lastKey = key;
@@ -1292,6 +1334,18 @@ void main(){
       if (z > 0) {
         ctx.beginPath(); ctx.arc(x, y, 4.2 * dpr, 0, 7); ctx.fillStyle = '#7FE3C4'; ctx.shadowColor = '#7FE3C4'; ctx.shadowBlur = 12 * dpr; ctx.fill();
         ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#06201b'; ctx.stroke(); ctx.shadowBlur = 0;
+      }
+    }
+    if (YOU) {
+      const [ux, uy, uz] = project(...unit(YOU.lat, YOU.lon), b, R);
+      if (uz > 0) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, uz * 4);
+        ctx.beginPath(); ctx.arc(ux, uy, 10 * dpr, 0, 7); ctx.fillStyle = '#5cc8ff2e'; ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#5cc8ff'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(ux, uy, 4.2 * dpr, 0, 7); ctx.fillStyle = '#5cc8ff'; ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#06111f'; ctx.stroke();
+        ctx.font = `800 ${12 * dpr}px Figtree, system-ui, sans-serif`; ctx.textAlign = 'center';
+        ctx.lineWidth = 3.5 * dpr; ctx.strokeStyle = '#06111f'; ctx.strokeText('You', ux, uy - 15 * dpr);
+        ctx.fillStyle = '#eaf7ff'; ctx.fillText('You', ux, uy - 15 * dpr);
+        ctx.restore();
       }
     }
     if (t < DEP || t >= ARR) { // parked at the village
