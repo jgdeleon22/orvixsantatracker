@@ -624,4 +624,27 @@
     fonts().then(intro); intro(); cv.focus();
   }
   F.openGame = openGame; F.openElf = openElf; F.openShare = openShare;
+
+  // ---------- Christmas Eve: Santa is near you ----------
+  if (API) {
+    const toast = el('div', 'np-toast', '<i aria-hidden="true">🔔</i><span></span><button type="button">OK</button>');
+    toast.setAttribute('role', 'status'); document.body.appendChild(toast);
+    let hideT = 0;
+    const say = (icon, text) => { toast.querySelector('i').textContent = icon; toast.querySelector('span').textContent = text; toast.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => toast.classList.remove('show'), 12000); };
+    toast.querySelector('button').onclick = () => toast.classList.remove('show');
+    const NEAR = ES ? ['¡Santa ya casi llega a tu casa! Hora de dormir 😴', (c) => `🎁 ¡Santa acaba de pasar por ${c}!`] : ['Santa is almost at your house! Time for bed 😴', (c) => `🎁 Santa just visited ${c}!`];
+    let mine = null, mineKey = '', fired = '';
+    setInterval(() => {
+      const you = API.you(); if (!you) return;
+      const k = you.lat + '/' + you.lon; if (k !== mineKey) { mine = myStop(); mineKey = k; }
+      if (!mine) return;
+      const t = API.now(), T = API.atStop(mine);
+      if (t < T - 20 * 60000) { fired = ''; return; }
+      if (t < T && fired === '') {
+        fired = 'near'; say('🛷', NEAR[0]);
+        if (API.focus && API.globeOn && API.globeOn()) API.focus(you.lat, you.lon, 2.2, 15000);
+        if (document.getElementById('musicBtn')?.getAttribute('aria-pressed') === 'true') { try { const AC = window.AudioContext || window.webkitAudioContext, c = new AC(), t0 = c.currentTime; for (let i = 0; i < 12; i++) { const o = c.createOscillator(), g = c.createGain(), tt = t0 + i * 0.1; o.type = 'triangle'; o.frequency.value = 2400 + Math.random() * 1200; g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.05, tt + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.3); o.connect(g); g.connect(c.destination); o.start(tt); o.stop(tt + 0.35); } setTimeout(() => c.close(), 2500); } catch { /* */ } }
+      } else if (t >= T && t < T + 15 * 60000 && fired !== 'here') { fired = 'here'; say('🎄', NEAR[1](mine.name)); }
+    }, 1000);
+  }
 })();
