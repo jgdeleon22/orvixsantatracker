@@ -339,6 +339,10 @@
     clearTimeout(revealT); revealT = setTimeout(() => { reveal.hidden = true; reveal.classList.remove('go', 'still', 'film'); clip.pause(); }, reduce.matches ? 3500 : film ? 9000 : 4200);
   }
   window.OrvixFun.reveal = doReveal;
+  if (/[?&]preview=takeoff\b/.test(location.search) && box) { // ?preview=takeoff plays the takeoff moment now
+    warmClip(); const go = () => { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(doReveal, 700); };
+    if (reduce.matches) setTimeout(go, 1500); else { clip.addEventListener('canplaythrough', go, { once: true }); setTimeout(() => { if (clip.readyState < 3) go(); }, 8000); }
+  }
 
   // ---------- one loop for placement + clock checks ----------
   function loop() {
