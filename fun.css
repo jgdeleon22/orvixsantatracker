@@ -80,7 +80,7 @@
 .vsnow{position:absolute;left:-10%;right:-10%;bottom:-28px;height:60px;border-radius:50%;background:linear-gradient(#f4f8ff,#cfdcf0);box-shadow:0 -6px 30px #ffffff22}
 .vtitle{text-align:center;margin:10px 0 0!important}
 .vsub{text-align:center;color:#c9d6e6!important;margin-top:4px!important}
-.vdoors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,16px);margin-top:12px}
+.vdoors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,16px);margin-top:12px}
 .vdoor{display:grid;justify-items:center;gap:8px;padding:10px 6px 12px;border-radius:16px;border:1px solid #ffffff14;background:#ffffff08;color:#fff;cursor:pointer;font:inherit;min-height:44px}
 .vdoor:hover{background:#ffffff12}
 .vdoor:focus-visible{outline:3px solid #ffd38d;outline-offset:2px}
@@ -158,3 +158,21 @@
 .hdr-actions{display:flex;align-items:center;gap:8px}
 .lang-btn .lb-short{display:none}
 @media (max-width:600px){.lang-btn .lb-long{display:none}.lang-btn .lb-short{display:inline}}
+
+/* Postcards (lodge wall + letter-page preview) */
+.pc-wall{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.postcard{position:relative;display:grid;align-content:start;gap:8px;padding:0 0 14px;border-radius:10px;background:repeating-linear-gradient(transparent 0 27px,#c7d8ec66 27px 28px) 0 100px/100% auto,#fff8ea;color:#3a2a1f;box-shadow:0 10px 26px #0008;border:6px solid #fff8ea;outline:2px dashed #b8243a55;outline-offset:-12px;overflow:hidden;min-height:250px;max-width:420px}
+.pc-wall li:nth-child(odd) .postcard{transform:rotate(-1.2deg)}.pc-wall li:nth-child(even) .postcard{transform:rotate(1deg)}
+.postcard:focus-visible{outline:3px solid #ffd38d;outline-offset:2px}
+.pc-art{height:96px;display:grid;place-items:center;background:radial-gradient(circle at 20% 30%,#ffffff55 0 2px,transparent 3px) 0 0/26px 22px,linear-gradient(135deg,var(--a,#244a8a),color-mix(in srgb,var(--a,#244a8a) 55%,var(--b,#ffd38d)));font-size:50px;border-radius:4px 4px 0 0}
+.pc-art span{filter:drop-shadow(0 4px 6px #0006)}
+.pc-stamp{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:42px;height:48px;background:radial-gradient(circle,#fff8ea 2px,#fff 2.5px) -4px -4px/8px 8px;padding:4px;font-size:22px;box-shadow:0 2px 4px #0003;transform:rotate(5deg)}
+.pc-msg{margin:4px 14px 0;font:400 19px/1.45 "Gochi Hand","Comic Sans MS",cursive;color:#1f3c88}
+.pc-msg.ph{color:#1f3c8866}
+.pc-from{margin:0 14px;font:700 13px Figtree,system-ui,sans-serif;color:#7a1424}
+.pc-badge{margin:0 14px;justify-self:start;padding:2px 8px;border-radius:999px;background:#1f6b4722;color:#1f6b47;font:800 11px Figtree,system-ui,sans-serif}
+.pc-side .postcard{width:100%;min-height:200px;background:repeating-linear-gradient(transparent 0 27px,#c7d8ec66 27px 28px) 0 30px/100% auto,#fff8ea;padding-top:30px}
+@media (max-width:620px){.vdoors{grid-template-columns:repeat(2,minmax(0,1fr))}.pc-wall{grid-template-columns:1fr}.postcard{max-width:none}}
+@media (prefers-reduced-motion:reduce){.pc-wall .postcard{transform:none!important}}
+.postcard .pc-msg{margin:4px 18px 0!important;color:#1f3c88!important;font:400 19px/1.45 "Gochi Hand","Comic Sans MS",cursive!important}
+.postcard .pc-from,.postcard .pc-badge{margin-left:18px}

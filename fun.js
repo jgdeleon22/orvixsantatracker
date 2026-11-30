@@ -12,7 +12,8 @@
   const T = {
     en: {
       village: 'Visit the North Pole village', villageTitle: 'Welcome to the North Pole!', villageSub: 'Pick a door to peek inside.',
-      post: 'Post Office', postSub: 'Write a letter to Santa', barn: 'Reindeer Barn', barnSub: 'Meet the team', hangar: 'Sleigh Hangar', hangarSub: 'Flight status',
+      post: 'Post Office', postSub: 'Write a letter to Santa', lodge: 'Postcard Lodge', lodgeSub: 'Christmas around the world',
+      lodgeTitle: 'Christmas Around the World', lodgeQ: 'This year’s question: What treat do you leave for Santa?', lodgeSend: '📮 Send a postcard', elves: 'From the Orvix elves', guest: 'From a friend', guestFrom: (c) => `From ${c}`, lodgeNote: 'Every visitor postcard is checked by an elf before it goes on the wall.', loadingCards: 'Fetching postcards…', barn: 'Reindeer Barn', barnSub: 'Meet the team', hangar: 'Sleigh Hangar', hangarSub: 'Flight status',
       back: '← Back to the village', close: 'Close', write: '✉ Write to Santa',
       barnTitle: 'The Reindeer Barn', barnIntro: 'Eight reindeer pull the sleigh on Christmas Eve. Here is the team:',
       snack: 'Favorite snack', job: 'Sleigh job',
@@ -27,7 +28,8 @@
     },
     es: {
       village: 'Visita la aldea del Polo Norte', villageTitle: '¡Bienvenidos al Polo Norte!', villageSub: 'Elige una puerta para asomarte.',
-      post: 'Correo', postSub: 'Escríbele a Santa', barn: 'Establo de renos', barnSub: 'Conoce al equipo', hangar: 'Hangar del trineo', hangarSub: 'Estado del vuelo',
+      post: 'Correo', postSub: 'Escríbele a Santa', lodge: 'Cabaña de postales', lodgeSub: 'La Navidad en el mundo',
+      lodgeTitle: 'La Navidad en el mundo', lodgeQ: 'La pregunta de este año: ¿Qué le dejas a Santa?', lodgeSend: '📮 Enviar una postal', elves: 'De los duendes de Orvix', guest: 'De un amigo', guestFrom: (c) => `Desde ${c}`, lodgeNote: 'Un duende revisa cada postal de los visitantes antes de colgarla.', loadingCards: 'Buscando postales…', barn: 'Establo de renos', barnSub: 'Conoce al equipo', hangar: 'Hangar del trineo', hangarSub: 'Estado del vuelo',
       back: '← Volver a la aldea', close: 'Cerrar', write: '✉ Escríbele a Santa',
       barnTitle: 'El establo de renos', barnIntro: 'Ocho renos tiran del trineo en Nochebuena. Este es el equipo:',
       snack: 'Merienda favorita', job: 'Trabajo en el trineo',
@@ -98,13 +100,13 @@
     const door = (k, icon, t, s) => `<button type="button" class="vdoor" data-door="${k}"><span class="vdoor-sign">${icon} ${t}</span><span class="vdoor-wood"><i></i></span><span class="vdoor-sub">${s}</span></button>`;
     return `<div class="vscene"><div class="vsky" aria-hidden="true"></div><img src="/santa-village.webp" alt="" class="vhouse"><div class="vsnow" aria-hidden="true"></div></div>
       <h3 class="vtitle">${T.villageTitle}</h3><p class="vsub">${T.villageSub}</p>
-      <div class="vdoors">${door('post', '📮', T.post, T.postSub)}${door('barn', '🦌', T.barn, T.barnSub)}${door('hangar', '🛷', T.hangar, T.hangarSub)}</div>`;
+      <div class="vdoors">${door('post', '📮', T.post, T.postSub)}${door('barn', '🦌', T.barn, T.barnSub)}${door('hangar', '🛷', T.hangar, T.hangarSub)}${door('lodge', '🖼️', T.lodge, T.lodgeSub)}</div>`;
   }
   function openVillage() {
     const b = openDlg(villageHtml(), { wide: true, cls: 'village-dlg', label: T.villageTitle });
     b.querySelectorAll('.vdoor').forEach((d) => d.addEventListener('click', () => {
       const k = d.dataset.door;
-      const go = () => (k === 'post' ? (location.href = '/mail/') : k === 'barn' ? openBarn() : openHangar());
+      const go = () => (k === 'post' ? (location.href = '/mail/') : k === 'barn' ? openBarn() : k === 'lodge' ? openLodge() : openHangar());
       if (reduce.matches) return go();
       d.classList.add('opening'); setTimeout(go, 420);
     }));
@@ -148,6 +150,57 @@
     tick(); clearInterval(hangarTimer); hangarTimer = setInterval(tick, 1000);
     $('hgFollow').onclick = () => { dlg.close(); API.follow(); $('flight-map').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' }); };
   }
+  // ---------- Postcard lodge: Christmas Around the World ----------
+  const SB = 'https://zvsmraxymejejulscptc.supabase.co', ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2c21yYXh5bWVqZWp1bHNjcHRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Mjk4MTcsImV4cCI6MjExMTUwNTgxN30.XLBBX4u-Xk8BolYtoPd7AIC_NJogJg8QZTub9X6Sjzs';
+  const ELF_CARDS = (LANG === 'es' ? [
+    ['🇲🇽', 'México', '🪅', 'Las Posadas: nueve noches antes de Navidad, las familias van de casa en casa cantando y rompen una piñata de estrella.', '#b8243a', '#f2a541'],
+    ['🇵🇭', 'Filipinas', '⭐', 'Faroles de estrella llamados parol iluminan las ventanas toda la temporada.', '#244a8a', '#ffd38d'],
+    ['🇳🇱', 'Países Bajos', '🥕', 'El 5 de diciembre, los niños dejan zanahorias y heno en sus zapatos para el caballo de Sinterklaas.', '#d86f1e', '#ffe0a8'],
+    ['🇩🇪', 'Alemania', '🥾', 'El 6 de diciembre, los niños limpian sus botas y encuentran dulces de San Nicolás dentro.', '#1f6b47', '#e8d9b0'],
+    ['🇮🇸', 'Islandia', '📚', 'En Nochebuena se regalan libros y las familias pasan la noche leyendo con chocolate caliente.', '#1c3e6e', '#9cc7ff'],
+    ['🇯🇵', 'Japón', '🍰', 'Un esponjoso pastel de fresas con crema es el postre favorito de Navidad.', '#c23a6b', '#ffd6e4'],
+    ['🇦🇺', 'Australia', '🏖️', 'La Navidad llega en verano, así que muchas familias la celebran con un picnic en la playa.', '#1f8aa8', '#ffe9a8'],
+    ['🇮🇹', 'Italia', '🧹', 'El 6 de enero, la Befana vuela en su escoba para llenar las medias de dulces.', '#6b3e9b', '#f0d7ff'],
+    ['🇬🇧', 'Reino Unido', '🥧', 'Muchos niños le dejan a Santa un pastelito de frutas y una zanahoria para los renos.', '#7a1424', '#f4c28a'],
+    ['🇺🇦', 'Ucrania', '🕸️', 'Se dice que los adornos brillantes de telaraña en el árbol traen buena suerte.', '#2d5aa8', '#ffe066'],
+    ['🇸🇪', 'Suecia', '🕯️', 'El 13 de diciembre, día de Santa Lucía, los niños llevan coronas de velas y comparten bollos de azafrán.', '#2a4f8f', '#ffd27a'],
+    ['🇵🇷', 'Puerto Rico', '🎶', 'Los amigos salen de parranda: visitas sorpresa con villancicos y música hasta tarde.', '#1d7a4f', '#ffd38d'],
+  ] : [
+    ['🇲🇽', 'Mexico', '🪅', 'Las Posadas: for nine nights before Christmas, families walk house to house singing, then break a star-shaped piñata.', '#b8243a', '#f2a541'],
+    ['🇵🇭', 'Philippines', '⭐', 'Glowing star lanterns called parols light up windows all season long.', '#244a8a', '#ffd38d'],
+    ['🇳🇱', 'Netherlands', '🥕', 'On December 5, kids leave carrots and hay in their shoes for Sinterklaas’s horse.', '#d86f1e', '#ffe0a8'],
+    ['🇩🇪', 'Germany', '🥾', 'On December 6, children polish their boots and find treats from St. Nicholas inside.', '#1f6b47', '#e8d9b0'],
+    ['🇮🇸', 'Iceland', '📚', 'Families give books on Christmas Eve and spend the night reading with hot chocolate.', '#1c3e6e', '#9cc7ff'],
+    ['🇯🇵', 'Japan', '🍰', 'A fluffy strawberry shortcake is the favorite Christmas treat.', '#c23a6b', '#ffd6e4'],
+    ['🇦🇺', 'Australia', '🏖️', 'Christmas comes in summer, so many families celebrate with a beach picnic.', '#1f8aa8', '#ffe9a8'],
+    ['🇮🇹', 'Italy', '🧹', 'On January 6, La Befana flies on her broom to fill stockings with sweets.', '#6b3e9b', '#f0d7ff'],
+    ['🇬🇧', 'United Kingdom', '🥧', 'Many kids leave Santa a mince pie and a carrot for the reindeer.', '#7a1424', '#f4c28a'],
+    ['🇺🇦', 'Ukraine', '🕸️', 'Sparkly spiderweb ornaments on the tree are said to bring good luck.', '#2d5aa8', '#ffe066'],
+    ['🇸🇪', 'Sweden', '🕯️', 'On December 13, St. Lucia Day, children wear candle crowns and share saffron buns.', '#2a4f8f', '#ffd27a'],
+    ['🇵🇷', 'Puerto Rico', '🎶', 'Friends go on parrandas: surprise caroling visits with music late into the night.', '#1d7a4f', '#ffd38d'],
+  ]);
+  const cardHtml = (art, a, b, msg, from, badge, stamp) => `<li><article class="postcard" tabindex="0">
+      <div class="pc-art" style="--a:${a};--b:${b}" aria-hidden="true"><span>${art}</span></div>
+      <span class="pc-stamp" aria-hidden="true">${stamp}</span>
+      <p class="pc-msg">${esc(msg)}</p><span class="pc-from">${esc(from)}</span>${badge ? `<span class="pc-badge">${badge}</span>` : ''}</article></li>`;
+  async function openLodge() {
+    if (!document.querySelector('link[data-np-hand]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.npHand = '1'; l.href = 'https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Unbounded:wght@800&family=Figtree:wght@600;800&display=swap'; document.head.appendChild(l); }
+    const elf = ELF_CARDS.map(([flag, c, art, msg, a, b]) => cardHtml(art, a, b, msg, c, T.elves, flag)).join('');
+    const bd = openDlg(`${backBtn}<h3>${T.lodgeTitle}</h3><p>${T.lodgeQ}</p>
+      <div class="np-row"><a class="np-btn np-red" href="/mail/#postcard">${T.lodgeSend}</a></div><p class="np-note">${T.lodgeNote}</p>
+      <ul class="pc-wall" id="pcWall">${elf}</ul><p class="np-note" id="pcLoading">${T.loadingCards}</p>`, { wide: true, label: T.lodgeTitle });
+    wireBack(bd);
+    try {
+      const r = await fetch(`${SB}/rest/v1/santa_postcards?select=message,country,created_at&status=eq.approved&order=created_at.desc&limit=80`, { headers: { apikey: ANON, authorization: `Bearer ${ANON}` } });
+      const rows = r.ok ? await r.json() : [];
+      const arts = ['🍪', '🥛', '🥕', '☕', '🧁', '🍫'];
+      const guest = rows.map((p, i) => cardHtml(arts[i % arts.length], ['#244a8a', '#b8243a', '#1f6b47'][i % 3], '#ffd38d', p.message, p.country ? T.guestFrom(p.country) : T.guest, '', '📮')).join('');
+      const wall = bd.querySelector('#pcWall'); if (wall && guest) wall.insertAdjacentHTML('afterbegin', guest);
+    } catch { /* offline: elves' cards only */ }
+    bd.querySelector('#pcLoading')?.remove();
+  }
+  if (location.hash === '#village') setTimeout(openVillage, 600);
+
   // A real button laid over the village wherever it is drawn (globe or flat map), so mouse, touch and keyboard all work.
   const vbtn = el('button', 'village-hit'); vbtn.type = 'button'; vbtn.setAttribute('aria-label', T.village); vbtn.title = T.village;
   vbtn.addEventListener('click', openVillage);

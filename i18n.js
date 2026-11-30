@@ -88,6 +88,17 @@
     'the nicest of the nice! 😇': '¡el más bueno de los buenos! 😇', 'super nice! 🌟': '¡súper bueno! 🌟', 'pretty nice 🙂': 'bastante bueno 🙂', 'nice most of the time 😅': 'bueno casi siempre 😅',
     'working on it! 🙈': '¡en eso estoy! 🙈', 'a little naughty… but trying! 😬': 'un poquito travieso… ¡pero lo intento! 😬', Wish: 'Deseo', 'Remove wish': 'Quitar deseo', 'Add a sticker': 'Agregar una pegatina',
     'Candy cane': 'Bastón de caramelo', Reindeer: 'Reno', Snowy: 'Nevado',
+    'Send a postcard': 'Enviar una postal', 'Christmas Around the World': 'La Navidad en el mundo', "This year's question:": 'La pregunta de este año:', 'What treat do you leave for Santa?': '¿Qué le dejas a Santa?',
+    'Your postcard': 'Tu postal', 'Country (optional)': 'País (opcional)', "Don't show a country": 'No mostrar el país', '📮 Send my postcard': '📮 Enviar mi postal',
+    'Please leave out names, emails, phone numbers, schools and street addresses. An elf reads every postcard before it goes on the wall.': 'Por favor no pongas nombres, correos, teléfonos, escuelas ni direcciones. Un duende lee cada postal antes de colgarla en el muro.',
+    'Preview: this is all that will be shown': 'Vista previa: esto es todo lo que se mostrará', 'See the postcard wall': 'Ver el muro de postales', '📮 Postcard sent!': '📮 ¡Postal enviada!',
+    "Thanks! Your postcard is in the elves' mail sack. It will go up on the wall once an elf checks it.": '¡Gracias! Tu postal está en el saco de los duendes. Aparecerá en el muro cuando un duende la revise.',
+    'Send another': 'Enviar otra', 'Back to the tracker': 'Volver al rastreador', 'Hot cocoa and gingerbread, plus carrots for the reindeer!': '¡Chocolate caliente y galletas de jengibre, y zanahorias para los renos!',
+    'From a friend of the North Pole': 'De un amigo del Polo Norte', 'Write a few words first.': 'Escribe unas palabras primero.', 'Please leave out emails, links and phone numbers.': 'Por favor no pongas correos, enlaces ni teléfonos.',
+    "🔔 Email me on Christmas Eve when Santa takes off, and again when he's about an hour away.": '🔔 Envíenme un correo en Nochebuena cuando Santa despegue, y otro cuando esté a una hora.',
+    "To send a postcard, a grown-up enters their email. We'll send a 6-digit code. Your email is never shown.": 'Para enviar una postal, un adulto pone su correo. Enviaremos un código de 6 dígitos. Tu correo nunca se muestra.',
+    "I'm a grown-up (18 or older), and I agree to the": 'Soy adulto (18 años o más) y acepto la', '📮 Send it!': '📮 ¡Enviar!', '🔔 Christmas Eve reminder emails:': '🔔 Recordatorios de Nochebuena por correo:',
+    On: 'Activados', Off: 'Desactivados', 'Turn off': 'Desactivar', 'Turn on': 'Activar', 'Tap again to remove': 'Toca otra vez para quitar',
   };
   const DAY = { Mon: 'lun.', Tue: 'mar.', Wed: 'mié.', Thu: 'jue.', Fri: 'vie.', Sat: 'sáb.', Sun: 'dom.' };
   const WEEK = { Monday: 'lunes', Tuesday: 'martes', Wednesday: 'miércoles', Thursday: 'jueves', Friday: 'viernes', Saturday: 'sábado', Sunday: 'domingo' };
@@ -107,6 +118,8 @@
     [/^([\d,]+) places in (\d+) countries and territories\. Counts are just for fun\.$/, '$1 lugares en $2 países y territorios. Las cifras son solo por diversión.'],
     [/^Off to the North Pole, (.+)!$/, '¡Rumbo al Polo Norte, $1!'],
     [/^Mailing as (.+)\.$/, 'Enviando como $1.'],
+    [/^Sending as (.+)\.$/, 'Enviando como $1.'],
+    [/^From ([^.!?]+)$/, 'Desde $1'],
     [/^Signed in as (.+)$/, 'Sesión iniciada como $1'],
     [/^We sent a code to (.+)\. It may take a minute \(check spam too\)\.$/, 'Enviamos un código a $1. Puede tardar un minuto (revisa también el correo no deseado).'],
     [/^(.+)’s letter$/, 'Carta de $1'],
