@@ -352,7 +352,7 @@
   const $ = (id) => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const L = ES ? {
-    fun: 'Diversión en el Polo Norte', funSub: 'Cada día hasta Nochebuena se abre una puertita nueva.',
+    fun: 'Calendario de Adviento del Polo Norte', funSub: 'Cada día hasta Nochebuena se abre una puertita nueva.',
     door: (n) => `Puerta ${n}`, locked: (n) => `Esta puerta se abre el ${n} de diciembre. ¡Vuelve pronto!`, lockedT: '¡Todavía no!',
     joke: 'Chiste del día', fact: 'Dato del Polo Norte', act: 'Actividad', reveal: 'Ver la respuesta',
     tGame: 'Atrapa los regalos', tGameS: 'Mueve el trineo y atrapa los regalos. ¡Cuidado con el carbón!',
@@ -369,7 +369,7 @@
     shareNote: 'Usa tu ubicación aproximada. Toca "Usar mi ubicación exacta" en el mapa para afinarla.',
     goMail: '✉ Escribir mi carta', goGame: '🎁 Jugar', goElf: '🧝 Mi nombre de duende', goCert: '🏅 Mi certificado', goPractice: '🛷 Vuelo de práctica', goShare: '📤 Compartir', goMap: '🗺️ Ver el mapa',
   } : {
-    fun: 'North Pole fun', funSub: 'A new door opens every day until Christmas Eve.',
+    fun: 'North Pole Advent Calendar', funSub: 'A new door opens every day until Christmas Eve.',
     door: (n) => `Door ${n}`, locked: (n) => `This door opens on December ${n}. Come back soon!`, lockedT: 'Not yet!',
     joke: 'Joke of the day', fact: 'North Pole fact', act: 'Activity', reveal: 'Show the answer',
     tGame: 'Catch the Presents', tGameS: 'Steer the sleigh and catch the presents. Watch out for coal!',
@@ -472,18 +472,18 @@
       const n = +d.dataset.n;
       d.classList.toggle('locked', n > open); d.classList.toggle('today', n === open && !seen.has(n));
       d.classList.toggle('opened', n <= open && seen.has(n));
-      d.querySelector('span').textContent = n <= open && seen.has(n) ? ICON[DOORS[n - 1][0]] : n;
+      d.querySelector('.door-seen').textContent = n <= open && seen.has(n) ? ICON[DOORS[n - 1][0]] : '';
       d.setAttribute('aria-label', `${L.door(n)}${n > open ? ' 🔒' : ''}`);
     });
   }
   if (API) {
-    const sec = el('section', 'np-fun', `<div class="np-head"><h2 id="npFunT">${L.fun}</h2><p>${L.funSub}</p></div><div class="advent"></div><div class="np-tiles"></div>`);
+    const sec = el('section', 'np-fun', `<div class="np-head adv-head"><div><h2 id="npFunT">${L.fun}</h2><p>${L.funSub}</p></div></div><div class="advent"></div><div class="np-tiles"></div>`);
     sec.id = 'fun'; sec.setAttribute('aria-labelledby', 'npFunT');
     doorsEl = sec.querySelector('.advent');
-    for (let n = 1; n <= 24; n++) { const d = el('button', 'door', `<span>${n}</span>`); d.type = 'button'; d.dataset.n = n; d.onclick = () => openDoor(n); doorsEl.appendChild(d); }
-    const tiles = [['🎁', L.tGame, L.tGameS, () => openGame()], ['🧝', L.tElf, L.tElfS, () => openElf()], ['🏅', L.tCert, L.tCertS, () => openCert()], ['📤', L.tShare, L.tShareS, () => openShare()]];
+    for (let n = 1; n <= 24; n++) { const d = el('button', 'door', `<span class="door-n">${n}</span><span class="door-seen" aria-hidden="true"></span>`); d.style.setProperty('--dx', `${((n - 1) % 8) / 7 * 100}%`); d.style.setProperty('--dy', `${Math.floor((n - 1) / 8) / 2 * 100}%`); d.type = 'button'; d.dataset.n = n; d.onclick = () => openDoor(n); doorsEl.appendChild(d); }
+    const tiles = [['gift', L.tGame, L.tGameS, () => openGame()], ['elf', L.tElf, L.tElfS, () => openElf()], ['medal', L.tCert, L.tCertS, () => openCert()], ['mail', L.tShare, L.tShareS, () => openShare()]];
     const tl = sec.querySelector('.np-tiles');
-    for (const [i, t, s, f] of tiles) { const b = el('button', 'np-tile', `<i aria-hidden="true">${i}</i><b>${t}</b><span>${s}</span>`); b.type = 'button'; b.onclick = f; tl.appendChild(b); }
+    for (const [i, t, s, f] of tiles) { const b = el('button', 'np-tile', `<img src="/advent/icon-${i}.png" alt="" width="88" height="88" loading="lazy"><b>${t}</b><span>${s}</span>`); b.type = 'button'; b.onclick = f; tl.appendChild(b); }
     const anchor = document.querySelector('.jetpal')?.closest('section') || document.querySelector('main > section:last-of-type');
     if (anchor) anchor.before(sec); else document.querySelector('main')?.appendChild(sec);
     paintDoors();
