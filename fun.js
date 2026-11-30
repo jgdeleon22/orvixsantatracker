@@ -303,6 +303,15 @@
   // ---------- 5. Takeoff reveal ----------
   const reveal = el('div', 'np-reveal', `<div class="rv-door l" aria-hidden="true"></div><div class="rv-door r" aria-hidden="true"></div><div class="rv-msg" role="status"><b>${T.launched}</b><span>${T.revealSub}</span></div>`);
   reveal.hidden = true; box?.appendChild(reveal);
+  // Kling takeoff clip (sleigh leaves the workshop). Plays at takeoff instead of the painted hangar doors;
+  // the doors stay as the fallback (slow network, reduced motion, autoplay blocked).
+  const clip = document.createElement('video');
+  clip.className = 'rv-clip'; clip.muted = true; clip.playsInline = true; clip.preload = 'none'; clip.setAttribute('aria-hidden', 'true');
+  clip.poster = '/takeoff/takeoff-poster.jpg';
+  clip.innerHTML = '<source src="/takeoff/takeoff.webm" type="video/webm"><source src="/takeoff/takeoff.mp4" type="video/mp4">';
+  reveal.prepend(clip);
+  let clipLoaded = false;
+  const warmClip = () => { if (clipLoaded || reduce.matches) return; clipLoaded = true; clip.preload = 'auto'; clip.load(); };
   let prevT = API.now(), revealT = 0;
   function bells() {
     if ($('musicBtn')?.getAttribute('aria-pressed') !== 'true') return; // sound only if the visitor turned music on
@@ -319,12 +328,15 @@
   }
   function doReveal() {
     if (!box) return;
-    reveal.hidden = false; reveal.classList.remove('go', 'still'); void reveal.offsetWidth;
-    reveal.classList.add(reduce.matches ? 'still' : 'go');
+    reveal.hidden = false; reveal.classList.remove('go', 'still', 'film'); void reveal.offsetWidth;
+    const film = !reduce.matches && clip.readyState >= 3;
+    reveal.classList.add(reduce.matches ? 'still' : film ? 'film' : 'go');
+    if (film) { try { clip.currentTime = 0; const pr = clip.play(); if (pr) pr.catch(() => { reveal.classList.replace('film', 'go'); }); } catch { reveal.classList.replace('film', 'go'); } }
+    else warmClip();
     const w = API.where(Math.max(API.now(), DEP + 1000));
     if (API.focus && API.globeOn && API.globeOn()) API.focus(w.pos.lat, w.pos.lon, 1.4, 4000);
     bells();
-    clearTimeout(revealT); revealT = setTimeout(() => { reveal.hidden = true; reveal.classList.remove('go', 'still'); }, reduce.matches ? 3500 : 4200);
+    clearTimeout(revealT); revealT = setTimeout(() => { reveal.hidden = true; reveal.classList.remove('go', 'still', 'film'); clip.pause(); }, reduce.matches ? 3500 : film ? 9000 : 4200);
   }
   window.OrvixFun.reveal = doReveal;
 
@@ -332,6 +344,7 @@
   function loop() {
     placeVillage();
     const t = API.now();
+    if (t < DEP && DEP - t < 10 * 60000) warmClip();
     if (prevT < DEP && t >= DEP && t < DEP + 30 * 60000) doReveal();
     prevT = t;
     pill.hidden = !API.inPractice();
