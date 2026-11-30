@@ -36,7 +36,7 @@
     'Follow Santa': 'Seguir a Santa', 'Expand map': 'Ampliar mapa', 'Close map': 'Cerrar mapa', Delivered: 'Entregado', 'Next stop': 'Próxima parada', 'Night side (city lights)': 'Lado nocturno (luces de ciudades)',
     'You (about, from your time zone)': 'Tú (aprox., por tu zona horaria)', You: 'Tú', '📍 Use my exact location': '📍 Usar mi ubicación exacta', '📍 Finding you…': '📍 Buscándote…', '📍 Location not shared': '📍 Ubicación no compartida',
     'Last delivery': 'Última entrega', 'Next delivery': 'Próxima entrega', 'Practice flight': 'Vuelo de práctica', Play: 'Reproducir', Pause: 'Pausa', Slow: 'Lento', Fast: 'Rápido',
-    'Back to live': 'Volver al vivo', 'Jump to a stop': 'Ir a una parada', 'Choose a city': 'Elige una ciudad', 'Next stop in': 'Próxima parada en', 'First stop in': 'Primera parada en',
+    'Back to live': 'Volver al vivo', 'Pinch with two fingers to zoom': 'Pellizca con dos dedos para acercar', 'Jump to a stop': 'Ir a una parada', 'Choose a city': 'Elige una ciudad', 'Next stop in': 'Próxima parada en', 'First stop in': 'Primera parada en',
     'Miles flown': 'Millas voladas', 'Avg. speed · mph': 'Velocidad media · mph', 'Places visited': 'Lugares visitados', 'Countries and territories': 'Países y territorios', 'Gifts delivered': 'Regalos entregados',
     'Cookies eaten': 'Galletas comidas', 'Carrots for the reindeer': 'Zanahorias para los renos', 'Just delivered': 'Recién entregado', 'Santa reaches you': 'Santa llega a tu casa', Midnight: 'Medianoche',
     'Times in': 'Horas en', 'Next stops': 'Próximas paradas', 'First stops': 'Primeras paradas', 'All stops': 'Todas las paradas', 'All stops delivered': 'Todas las paradas entregadas',

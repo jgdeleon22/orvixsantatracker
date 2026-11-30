@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="/i18n.js?v=2"></script>
-<link rel="stylesheet" href="/fun.css?v=4">
+<script src="/i18n.js?v=3"></script>
+<link rel="stylesheet" href="/fun.css?v=5">
 <style>
 /* VOICE: a real airline ops screen that happens to track Santa: precise, warm, playful in the words.
    IDEA: SLED1's live flight page, like checking a flight you love.
@@ -534,6 +534,9 @@ body:has(#banner-snow:checked) .flight-dialog[open]::after{content:none;animatio
 .you-exact{border:1px solid var(--edge);background:#ffffff0d;color:var(--snow);border-radius:999px;padding:5px 12px;font:700 13px Figtree,system-ui,sans-serif;cursor:pointer;min-height:32px}
 .you-exact:hover{background:#ffffff1a}
 @media (prefers-reduced-motion:reduce){#youPin .you-ring{animation:none}}
+.mapbox.has-earth{touch-action:pan-x pan-y}.mapbox.globe-on #earth{touch-action:pan-y}.mapbox.flat-zoomed:not(.globe-on){touch-action:none}
+.map-hint{position:absolute;left:50%;top:10px;white-space:nowrap;transform:translateX(-50%);z-index:3;background:#0b1630d9;color:#dbe6ff;border:1px solid #ffffff22;border-radius:999px;padding:4px 10px;font:600 12px Figtree,system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .4s}
+@media (hover:none) and (pointer:coarse){.map-hint.show{opacity:1}}
 </style>
 </head>
 <body>
@@ -1400,9 +1403,9 @@ void main(){
 
   // Globe controls: drag to spin, buttons / double-click to zoom.
   let drag = null;
-  cv.addEventListener('pointerdown', (e) => { if (!g.on) return; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.classList.add('dragging'); g.userAt = performance.now(); });
+  cv.addEventListener('pointerdown', (e) => { if (!g.on || pinch || (drag && e.pointerType === 'touch')) return; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.classList.add('dragging'); g.userAt = performance.now(); });
   cv.addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag || pinch) return;
     const R = Math.min(W, H) * 0.45 * g.zoom / dpr, f = 180 / Math.PI / R;
     g.lon -= (e.clientX - drag.x) * f / Math.max(0.25, Math.cos(toRad(g.lat)));
     g.lat = Math.max(-85, Math.min(85, g.lat + (e.clientY - drag.y) * f));
@@ -1431,10 +1434,45 @@ void main(){
     flatC = [pt.x + (flatC[0] - pt.x) * z0 / z1, pt.y + (flatC[1] - pt.y) * z0 / z1];
     flatZ = z1; box.classList.toggle('flat-zoomed', flatZ > 1); render();
   }, { passive: false });
+  // Two-finger pinch zoom on phones and tablets (globe and flat map); the flat map follows the fingers' midpoint.
+  let pinch = null;
+  const tDist = (ts) => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+  const tMid = (ts) => [(ts[0].clientX + ts[1].clientX) / 2, (ts[0].clientY + ts[1].clientY) / 2];
+  box.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 2 || following) return;
+    pinch = { d: tDist(e.touches), m: tMid(e.touches) };
+    drag = null; pan = null; cv.classList.remove('dragging'); box.classList.remove('panning');
+  }, { passive: true });
+  box.addEventListener('touchmove', (e) => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const d = tDist(e.touches), m = tMid(e.touches), f = d / Math.max(1, pinch.d);
+    if (g.on) { zoomBy(f); g.userAt = performance.now(); pinch = { d, m }; return; }
+    const ctm = svg.getScreenCTM(); if (!ctm) return;
+    const pt = new DOMPoint(m[0], m[1]).matrixTransform(ctm.inverse());
+    const z0 = flatZ, z1 = Math.max(1, Math.min(6, z0 * f));
+    flatC = [pt.x + (flatC[0] - pt.x) * z0 / z1, pt.y + (flatC[1] - pt.y) * z0 / z1];
+    if (z1 > 1) { // two-finger drag also pans
+      const r = svg.getBoundingClientRect(), u = Math.max((1000 / z1) / r.width, (425 / z1) / r.height);
+      flatC = [flatC[0] - (m[0] - pinch.m[0]) * u, flatC[1] - (m[1] - pinch.m[1]) * u];
+    }
+    flatZ = z1; box.classList.toggle('flat-zoomed', flatZ > 1); pinch = { d, m }; render();
+  }, { passive: false });
+  const pinchEnd = (e) => { if (e.touches.length < 2) pinch = null; };
+  box.addEventListener('touchend', pinchEnd); box.addEventListener('touchcancel', pinchEnd);
+  if (matchMedia('(hover:none) and (pointer:coarse)').matches) { // one-time hint for phones
+    const hint = document.createElement('div'); hint.className = 'map-hint'; hint.textContent = 'Pinch with two fingers to zoom'; box.appendChild(hint);
+    let shown = false;
+    try { shown = sessionStorage.getItem('santaPinchHint') === '1'; } catch (e) {}
+    if (!shown && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((en) => { if (!en[0].isIntersecting) return; io.disconnect(); hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 3500); try { sessionStorage.setItem('santaPinchHint', '1'); } catch (e) {} }, { threshold: 0.6 });
+      io.observe(box);
+    }
+  }
   let pan = null;
-  svg.addEventListener('pointerdown', (e) => { if (g.on || following || flatZ <= 1) return; pan = { x: e.clientX, y: e.clientY }; svg.setPointerCapture(e.pointerId); box.classList.add('panning'); });
+  svg.addEventListener('pointerdown', (e) => { if (g.on || following || flatZ <= 1 || pinch || pan) return; pan = { x: e.clientX, y: e.clientY }; svg.setPointerCapture(e.pointerId); box.classList.add('panning'); });
   svg.addEventListener('pointermove', (e) => {
-    if (!pan) return;
+    if (!pan || pinch) return;
     const r = svg.getBoundingClientRect(), u = Math.max((1000 / flatZ) / r.width, (425 / flatZ) / r.height);
     flatC = [flatC[0] - (e.clientX - pan.x) * u, flatC[1] - (e.clientY - pan.y) * u];
     pan = { x: e.clientX, y: e.clientY }; render();
@@ -1595,6 +1633,7 @@ void main(){
   document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; document.hidden ? ctx.suspend() : ctx.resume(); });
 })();
 </script>
-<script src="/fun.js?v=4" defer></script>
+<script src="/fun.js?v=5" defer></script>
+<script>try{if(!/^(localhost|127\.)/.test(location.hostname)){var q=new URLSearchParams(location.search);fetch("https://uxnjglagrrprnsliyaed.supabase.co/functions/v1/site-hit",{method:"POST",keepalive:true,body:JSON.stringify({path:location.pathname,ref:document.referrer,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,utm:{source:q.get("utm_source")||"",medium:q.get("utm_medium")||"",campaign:q.get("utm_campaign")||""}})}).catch(function(){})}}catch(e){}</script>
 </body>
 </html>

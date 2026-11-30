@@ -62,6 +62,7 @@
 
 /* Near-you toast */
 .np-toast{position:fixed;left:50%;bottom:22px;z-index:60;transform:translate(-50%,140%);display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100% - 24px));padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#b8243a,#7a1424);color:#fff;font:700 16px/1.35 Figtree,system-ui,sans-serif;box-shadow:0 20px 50px #000b,0 0 0 2px #ffd38d88;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+.np-toast:not(.show){visibility:hidden;transition:transform .5s,visibility 0s .5s}
 .np-toast.show{transform:translate(-50%,0)}
 .np-toast i{font-style:normal;font-size:30px}
 .np-toast button{margin-left:auto;border:0;background:#ffffff26;color:#fff;border-radius:10px;padding:6px 10px;font:700 13px Figtree,system-ui,sans-serif;cursor:pointer}
