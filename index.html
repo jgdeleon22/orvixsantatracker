@@ -564,7 +564,7 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
         <path id="plan" class="plan"/>
         <g id="trail"></g>
         <g id="stops"></g>
-        <image id="village" href="santa-village.webp" width="60" height="61.7" aria-hidden="true"/>
+        <image id="village" href="santa-village.webp" width="46" height="47.3" aria-hidden="true"/>
         <circle id="deliveryRing" class="delivery-ring" r="5"/>
         </g>
         <g id="mapWrap" aria-hidden="true" visibility="hidden">
@@ -848,7 +848,7 @@ $('followView').addEventListener('click', () => setMapView(true));
 
 // Santa's village at the North Pole: shown before takeoff and after landing, in place of the parked sleigh.
 { const [vx, vy] = xy(POLE_OUT.lat, POLE_OUT.lon), v = $('village');
-  v.setAttribute('x', Math.max(4, vx - 30)); v.setAttribute('y', Math.max(18 + 2, vy - 48)); }
+  v.setAttribute('x', Math.max(4, vx - 23)); v.setAttribute('y', Math.max(18 + 2, vy - 37)); }
 let flatZ = 1, flatC = [500, 230.5]; // flat-map wheel zoom and pan
 function drawSleigh(t) {
   const { pos, i } = where(t);
@@ -1270,7 +1270,7 @@ void main(){
     if (t < DEP || t >= ARR) { // parked at the village
       const pole = t < DEP ? POLE_OUT : POLE_IN, [vx, vy, vz] = project(...unit(pole.lat, pole.lon), b, R);
       if (vz > 0 && village.complete && village.naturalWidth) {
-        const vw = 96 * dpr * Math.max(0.75, Math.min(1.6, Math.sqrt(g.zoom))) * Math.max(0.7, Math.min(1.1, W / dpr / 1100)), vh = vw * village.naturalHeight / village.naturalWidth;
+        const vw = 64 * dpr * Math.max(0.75, Math.min(1.6, Math.sqrt(g.zoom))) * Math.max(0.7, Math.min(1.1, W / dpr / 1100)), vh = vw * village.naturalHeight / village.naturalWidth;
         ctx.save(); ctx.globalAlpha = Math.min(1, vz * 5); ctx.shadowColor = '#ffcf7a'; ctx.shadowBlur = 12 * dpr;
         ctx.drawImage(village, vx - vw / 2, vy - vh * 0.82, vw, vh); ctx.restore();
       }
