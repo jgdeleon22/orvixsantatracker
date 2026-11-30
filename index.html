@@ -338,6 +338,22 @@ header.bar.ops{display:grid;grid-template-columns:auto 1fr auto;align-items:cent
 @media (max-width:900px){header.bar.ops{grid-template-columns:auto auto}.flightchip{grid-column:1/-1;grid-row:2;justify-self:stretch;justify-content:space-between}}
 @media (max-width:600px){.hide-s{display:none}.fids-head,.fl{grid-template-columns:78px minmax(0,1fr) auto;gap:10px;padding:0 12px}.fl-t b{font-size:18px}.fl-d{font-size:18px;white-space:normal}.fl-d em{display:block;margin:4px 0 0;width:max-content}.fl-s{font-size:15px}.fids-top{padding:14px 12px 12px}.flightchip{font-size:13px;gap:10px;padding:7px 10px}.brand-name{font-size:17px}.ops .share{padding:8px 12px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.fl-s.now i{animation:none}}
+
+/* Interactive board: 6 rows that follow Santa, paging, flap-in on change. */
+.fids-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:12px 20px;background:#0b1214;border-bottom:1px solid #142124}
+.fids-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fids-nav button{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid #2a3b3e;background:#101b1d;color:#ffc861;font:600 16px 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.fids-nav button:hover:not(:disabled){background:#1a2a2c;border-color:#ffc86166}
+.fids-nav button:disabled{opacity:.35;cursor:default}
+#bFollow{color:var(--mint);border-color:#a5efd155}
+#bRange{min-width:120px;text-align:center;font:600 15px 'Barlow Condensed',Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9fb3ad}
+.fl.tap{cursor:pointer}
+.fl.tap:hover,.fl.tap:focus-visible{background-color:#14231f;outline:none;box-shadow:inset 4px 0 0 var(--mint)}
+.fl.you.tap:hover{box-shadow:inset 4px 0 0 var(--gold)}
+.fl.flap{animation:fidsFlap .38s cubic-bezier(.3,.7,.3,1) both;transform-origin:50% 0}
+@keyframes fidsFlap{from{transform:perspective(500px) rotateX(-75deg);opacity:.2}to{transform:none;opacity:1}}
+@media (max-width:600px){.fids-bar{padding:10px 12px}.fids-nav button{min-height:44px;padding:6px 10px;font-size:15px}#bRange{min-width:0;flex:1}.fids-bar>.fids-nav:first-child{width:100%;justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){.fl.flap{animation:none}}
 </style>
 </head>
 <body>
@@ -453,9 +469,21 @@ header.bar.ops{display:grid;grid-template-columns:auto 1fr auto;align-items:cent
         <div><span class="fids-title">Departures</span><span class="fids-sub">Flight SLED1 &middot; times in <span id="tzName"></span></span></div>
         <span class="fids-clock" id="fidsClock" aria-hidden="true"></span>
       </div>
+      <div class="fids-bar">
+        <div class="fids-nav">
+          <button type="button" id="bPrev" aria-label="Earlier stops">&#9664; Earlier</button>
+          <span id="bRange" aria-live="polite"></span>
+          <button type="button" id="bNext" aria-label="Later stops">Later &#9654;</button>
+        </div>
+        <div class="fids-nav">
+          <button type="button" id="bFollow" hidden>Follow Santa</button>
+          <button type="button" id="bMine">My time zone</button>
+          <button type="button" id="bAll" aria-expanded="false">See all 27</button>
+        </div>
+      </div>
       <div class="fids-head" role="row"><span role="columnheader">Your time</span><span role="columnheader">Destination</span><span role="columnheader" class="hide-s">Flight</span><span role="columnheader" class="hide-s">Local</span><span role="columnheader">Status</span></div>
       <div id="board" role="rowgroup"></div>
-      <p class="fids-note">Santa reaches each stop around local midnight. Just for fun from Orvix.</p>
+      <p class="fids-note" id="fidsNote">Santa reaches each stop around local midnight. Just for fun from Orvix.</p>
     </div>
   </section>
 
@@ -674,19 +702,60 @@ function drawSleigh(t) {
 }
 
 // Departure board.
+// The board shows 6 stops at a time and follows Santa unless the visitor pages through it.
+const PAGE = 6;
+let boardStart = null, boardAll = false, boardShown = '';
+const mineIndex = () => { let best = 0; STOPS.forEach((st, k) => { if (Math.abs(atStop(st) - youMid) < Math.abs(atStop(STOPS[best]) - youMid)) best = k; }); return best; };
+const canJump = () => !!document.getElementById('jumpStop') && Date.now() < DEP;
 function board(t) {
-  const rows = STOPS.map((s, i) => {
+  const N = STOPS.length;
+  let focus = STOPS.findIndex((st) => t < atStop(st)); if (focus < 0) focus = N;
+  const auto = Math.min(Math.max(focus - 1, 0), N - PAGE);
+  const start = boardAll ? 0 : Math.min(Math.max(boardStart ?? auto, 0), N - PAGE);
+  const end = boardAll ? N : start + PAGE;
+  const jump = canJump();
+  const rows = STOPS.slice(start, end).map((s, k) => {
+    const i = start + k;
     const at = atStop(s); const done = t >= at; const isNext = !done && t >= DEP && (i === 0 || t >= atStop(STOPS[i - 1]));
-    const mine = Math.abs(at - youMid) < 30 * MIN;
-    const [cls, label] = done ? ['done', 'Delivered'] : isNext ? ['now', 'En route'] : t >= at - 60 * MIN && t >= DEP ? ['now', 'Boarding'] : ['next', 'Scheduled'];
+    const mine = i === mineIndex() && Math.abs(at - youMid) < 46 * MIN;
+    const [cls, label] = done ? ['done', 'Delivered'] : isNext ? ['now', 'En route'] : ['next', 'Scheduled'];
     const time = new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const day = new Date(at).toLocaleDateString([], { weekday: 'short' });
-    return `<div class="fl${mine ? ' you' : ''}${done ? ' gone' : ''}" role="row"><span class="fl-t" role="cell"><b>${time}</b><small>${day}</small></span><span class="fl-d" role="cell">${s.city}${mine ? '<em>Your time zone</em>' : ''}</span><span class="fl-f hide-s" role="cell">SLED1</span><span class="fl-l hide-s" role="cell">12:00 AM</span><span class="fl-s ${cls}" role="cell"><i aria-hidden="true"></i>${label}</span></div>`;
+    const attrs = jump ? ` data-i="${i}" tabindex="0" title="Fly the practice flight to ${s.city}"` : '';
+    return `<div class="fl${mine ? ' you' : ''}${done ? ' gone' : ''}${jump ? ' tap' : ''}" role="row"${attrs}><span class="fl-t" role="cell"><b>${time}</b><small>${day}</small></span><span class="fl-d" role="cell">${s.city}${mine ? '<em>Your time zone</em>' : ''}</span><span class="fl-f hide-s" role="cell">SLED1</span><span class="fl-l hide-s" role="cell">12:00 AM</span><span class="fl-s ${cls}" role="cell"><i aria-hidden="true"></i>${label}</span></div>`;
   });
-  $('board').innerHTML = rows.join('');
+  const html = rows.join('');
+  const key = start + ':' + end;
+  if (html !== $('board').innerHTML) {
+    $('board').innerHTML = html;
+    if (key !== boardShown && boardShown && !reduceMotion.matches) $('board').querySelectorAll('.fl').forEach((r, k) => { r.style.animationDelay = k * 45 + 'ms'; r.classList.add('flap'); });
+  }
+  boardShown = key;
+  $('bRange').textContent = boardAll ? 'All 27 stops' : `Stops ${start + 1}–${end} of ${N}`;
+  $('bPrev').disabled = boardAll || start === 0;
+  $('bNext').disabled = boardAll || end >= N;
+  $('bFollow').hidden = boardAll || boardStart === null;
+  $('bAll').textContent = boardAll ? 'Show 6' : 'See all 27';
+  $('bAll').setAttribute('aria-expanded', String(boardAll));
+  $('fidsNote').textContent = jump ? 'Tap a city to fly the practice flight there. Santa reaches each stop around local midnight.' : 'Santa reaches each stop around local midnight. Just for fun from Orvix.';
   const ph = document.getElementById('phase'); if (ph) $('hdrPhase').textContent = ph.textContent;
   $('fidsClock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
+const boardNow = () => board(practice ?? Date.now());
+$('bPrev').addEventListener('click', () => { const cur = boardShown ? Number(boardShown.split(':')[0]) : 0; boardStart = Math.max(0, cur - PAGE); boardNow(); });
+$('bNext').addEventListener('click', () => { const cur = boardShown ? Number(boardShown.split(':')[0]) : 0; boardStart = Math.min(STOPS.length - PAGE, cur + PAGE); boardNow(); });
+$('bFollow').addEventListener('click', () => { boardStart = null; boardNow(); });
+$('bMine').addEventListener('click', () => { boardAll = false; boardStart = Math.max(0, Math.min(STOPS.length - PAGE, mineIndex() - 2)); boardNow(); });
+$('bAll').addEventListener('click', () => { boardAll = !boardAll; if (!boardAll) boardStart = null; boardNow(); });
+function boardJump(e) {
+  const row = e.target.closest('.fl.tap'); if (!row) return;
+  if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  const sel = document.getElementById('jumpStop'); sel.value = row.dataset.i; sel.dispatchEvent(new Event('change'));
+  document.getElementById('flight-map')?.scrollIntoView({ behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center' });
+}
+$('board').addEventListener('click', boardJump);
+$('board').addEventListener('keydown', boardJump);
 
 // Move the existing map into a modal so its flight state and controls stay in sync.
 const flightMap = $('flight-map');
