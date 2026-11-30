@@ -457,6 +457,15 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
 .cd-sub{font-size:13px!important}
 .hero-launch{margin-top:0!important;min-height:38px!important;padding:7px 15px!important;font-size:15px!important}
 .cd-status{margin-top:12px!important;font-size:13px!important}
+/* Snow follows the viewport in wide layouts and the expanded map. */
+@media (prefers-reduced-motion:no-preference){
+  body:has(#banner-snow:checked) .flight-dialog[open]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;opacity:.36;background-image:radial-gradient(circle at 21px 32px,#f1f7ff 0 1px,transparent 2px),radial-gradient(circle at 102px 143px,#e5f1ff 0 .8px,transparent 1.7px),radial-gradient(circle at 178px 74px,#fff 0 1.25px,transparent 2.3px),radial-gradient(circle at 77px 207px,#f5f9ff 0 .7px,transparent 1.5px);background-size:231px 253px;animation:viewport-snow 12s linear infinite}
+}
+@media (min-width:1560px) and (prefers-reduced-motion:no-preference), (display-mode:fullscreen) and (prefers-reduced-motion:no-preference){
+  body:has(#banner-snow:checked):not(:has(.flight-dialog[open]))::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;opacity:.44;background-image:radial-gradient(circle at 21px 32px,#f1f7ff 0 1px,transparent 2px),radial-gradient(circle at 102px 143px,#e5f1ff 0 .8px,transparent 1.7px),radial-gradient(circle at 178px 74px,#fff 0 1.25px,transparent 2.3px),radial-gradient(circle at 77px 207px,#f5f9ff 0 .7px,transparent 1.5px);background-size:231px 253px;animation:viewport-snow 12s linear infinite}
+  .hero-title::before,.hero-title::after,.winter-flurry{display:none;animation:none}
+}
+@keyframes viewport-snow{to{background-position:0 253px}}
 </style>
 </head>
 <body>
