@@ -504,6 +504,9 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
 .mapbox:not(.has-earth):not(.earth-off) #map{visibility:hidden}
 .mapbox:not(.has-earth):not(.earth-off){background:radial-gradient(ellipse at 50% 45%,#0e1d38 0%,#060c1b 62%,#03060f 100%)}
 @media (min-width:760px){.mapbox:not(.has-earth):not(.earth-off):not(dialog .mapbox){aspect-ratio:16/9}}
+.hero-mail{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 15px;border-radius:11px;background:linear-gradient(180deg,#e2475c,#b8243a);color:#fff;font:800 15px Figtree,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 24px #b8243a55}
+.hero-mail:hover{box-shadow:0 10px 28px #b8243a88}
+.hero-mail:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -540,6 +543,7 @@ body:has(#banner-snow:not(:checked)) .winter-flurry{display:none}
     </div>
     <div class="hero-actions">
       <button type="button" class="hero-launch" id="launch">Launch practice flight</button>
+      <a class="hero-mail" href="/mail/">✉ Write to Santa</a>
       <label class="snow-control"><input type="checkbox" id="banner-snow" checked> Snowfall</label>
     </div>
     <div class="cd-status">

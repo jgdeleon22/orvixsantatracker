@@ -410,7 +410,7 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
 
   // ---- Sent + Santa writes back ----
   async function showSent(l, id) {
-    $('deskView').hidden = true; $('sentView').hidden = false; $('reply').hidden = true; $('writing').hidden = false;
+    $('deskView').hidden = true; $('sentView').hidden = false; $('reply').hidden = true; $('writing').hidden = false; document.querySelector('.flight').hidden = false;
     $('sentTitle').textContent = `Off to the North Pole, ${l.child_name}!`;
     scrollTo({ top: 0, behavior: 'smooth' });
     const started = Date.now();
@@ -420,7 +420,7 @@ footer{text-align:center;color:#8aa0bd;font-size:13px;padding:10px 0 34px}
       if (error) throw error; reply = data.reply;
     } catch { reply = `Dear ${l.child_name},\n\nYour letter arrived safely at the North Pole! The elves are so busy that I'll write back very soon. A grown-up can find my reply under "Grown-ups: read letters."\n\nLove,\nSanta`; }
     await new Promise((r) => setTimeout(r, Math.max(0, 3200 - (Date.now() - started))));
-    $('sentTitle').textContent = 'Santa wrote back!'; $('writing').hidden = true;
+    $('sentTitle').textContent = 'Santa wrote back!'; $('writing').hidden = true; document.querySelector('.flight').hidden = true;
     $('replyBody').textContent = reply; $('reply').hidden = false;
   }
   $('another').onclick = () => { load(null); $('sentView').hidden = true; $('deskView').hidden = false; $('childName').focus(); };
