@@ -366,6 +366,18 @@ body{background:radial-gradient(ellipse at 90% 0,#21344c 0,transparent 42rem),va
 @keyframes workshop-snow{to{background-position:0 var(--snow-fall)}}
 @media(max-width:600px){.hero-title::after{display:none}.hero-title::before{opacity:.44}}
 @media(prefers-reduced-motion:reduce){.hero-title::before,.hero-title::after,.hero-title .snow-control{display:none;animation:none}}
+
+/* All-night flight: delivered places as dots, more counters, recent deliveries. */
+.delivered{fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linecap:round;opacity:.85}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.feedbox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding:12px 18px;background:var(--panel);border:1px solid var(--edge);border-radius:15px}
+.feedbox ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.feedbox li{font-size:14px;padding:4px 10px;border-radius:999px;background:#0b1719;color:#d9e4df;border:1px solid #ffffff12}
+.feedbox li.new{color:var(--gold);border-color:#ffd38d55}
+.feed-note{font-size:12px;color:var(--muted)}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.maplegend .gifted{width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.85}
+@media (max-width:600px){.feedbox{flex-direction:column;align-items:flex-start}.feedbox li{font-size:13px}}
 </style>
 </head>
 <body>
@@ -446,13 +458,13 @@ body{background:radial-gradient(ellipse at 90% 0,#21344c 0,transparent 42rem),va
     </div>
       <div class="maplegend" aria-label="Map legend">
         
-        <span><i class="covered" aria-hidden="true"></i> Flown</span>
+        <span><i class="gifted" aria-hidden="true"></i> Delivered</span>
         <span><i aria-hidden="true"></i> Next stop</span>
         <span class="solar-key"><i class="sunlight" aria-hidden="true"></i> Daylight edge</span>
       </div>
       <dl class="delivery-log">
         <div><dt>Last delivery</dt><dd id="lastDelivery">Awaiting takeoff</dd></div>
-        <div><dt>Next delivery</dt><dd id="nextDelivery">Kiritimati, Kiribati</dd></div>
+        <div><dt>Next delivery</dt><dd id="nextDelivery">–</dd></div>
       </dl>
       <div class="practice" id="practice" hidden>
         <label for="scrub">Practice flight</label>
@@ -473,8 +485,13 @@ body{background:radial-gradient(ellipse at 90% 0,#21344c 0,transparent 42rem),va
     <div class="stat"><b id="sNext">–</b><span id="sNextLabel">Next stop in</span></div>
     <div class="stat"><b id="sDist">–</b><span>Miles flown</span></div>
     <div class="stat"><b id="sSpeed">–</b><span>Avg. speed · mph</span></div>
-    <div class="stat"><b id="sZones">–</b><span>Time zones visited</span></div>
+    <div class="stat"><b id="sZones">–</b><span>Places visited</span></div>
+    <div class="stat"><b id="sCountries">–</b><span>Countries and territories</span></div>
+    <div class="stat"><b id="sGifts">–</b><span>Gifts delivered</span></div>
+    <div class="stat"><b id="sCookies">–</b><span>Cookies eaten</span></div>
+    <div class="stat"><b id="sCarrots">–</b><span>Carrots for the reindeer</span></div>
   </div>
+  <div class="feedbox"><span class="spot-k">Just delivered</span><ol id="feed" aria-live="off"></ol><span class="feed-note" id="feedNote"></span></div>
 
   <section id="board-sec" aria-label="When Santa reaches you">
     <div class="spot">
@@ -510,21 +527,17 @@ body{background:radial-gradient(ellipse at 90% 0,#21344c 0,transparent 42rem),va
   </footer>
 </div>
 
+<script src="santa-stops.js"></script>
 <script>
 {
-const STOPS = [
-  ['Kiritimati, Kiribati', 840, 1.87, -157.4], ['Auckland', 780, -36.85, 174.76], ['Fiji', 720, -18.14, 178.44],
-  ['Sydney', 660, -33.87, 151.21], ['Brisbane', 600, -27.47, 153.03], ['Darwin', 570, -12.46, 130.84],
-  ['Tokyo and Seoul', 540, 35.68, 139.69], ['Manila and Singapore', 480, 14.6, 121], ['Bangkok', 420, 13.75, 100.5],
-  ['Delhi', 330, 28.61, 77.21], ['Dubai', 240, 25.2, 55.27], ['Nairobi', 180, -1.29, 36.82],
-  ['Athens and Cairo', 120, 37.98, 23.73], ['Paris and Rome', 60, 48.86, 2.35], ['London', 0, 51.5, -0.13],
-  ['the Azores', -60, 37.74, -25.67], ['Fernando de Noronha', -120, -3.85, -32.42], ['Rio and Buenos Aires', -180, -22.9, -43.2],
-  ['Puerto Rico', -240, 18.47, -66.11], ['New York and Miami', -300, 40.71, -74.0], ['Chicago and Mexico City', -360, 41.88, -87.63],
-  ['Denver', -420, 39.74, -104.99], ['Los Angeles', -480, 34.05, -118.24], ['Anchorage', -540, 61.22, -149.9],
-  ['Honolulu', -600, 21.31, -157.86], ['American Samoa', -660, -14.28, -170.7], ['Baker Island', -720, 0.19, -176.48],
-].map(([city, offset, lat, lon]) => ({ city, offset, lat, lon }));
-// The North Pole is drawn at the top edge of the map, straight above the first and last stops.
-const POLE_OUT = { city: 'the North Pole', lat: 76, lon: -157.4 }, POLE_IN = { city: 'the North Pole', lat: 76, lon: -176.48 };
+// 7,342 places (Natural Earth populated places, public domain). Each stop: [name, country index, lat, lon, seconds from Christmas UTC midnight, population].
+const SD = window.SANTA_DATA;
+const STOPS = SD.stops.map(([name, ci, lat, lon, sec, pop]) => {
+  const country = SD.countries[ci] || '';
+  return { name, country, city: country && country !== name ? `${name}, ${country}` : name, lat, lon, offset: -sec / 60, pop };
+});
+const NSTOPS = STOPS.length;
+const POLE_OUT = { city: 'the North Pole', lat: 76, lon: STOPS[0].lon }, POLE_IN = { city: 'the North Pole', lat: 76, lon: STOPS[STOPS.length - 1].lon };
 const MIN = 60000, W = 1000, H = 500;
 const $ = (id) => document.getElementById(id);
 const xy = (lat, lon) => [((lon + 180) / 360) * W, ((90 - lat) / 180) * H];
@@ -544,24 +557,26 @@ const now0 = Date.now();
 let year = new Date(now0).getUTCFullYear();
 if (now0 >= Date.UTC(year, 11, 25, 12)) year += 1;
 const XMAS = Date.UTC(year, 11, 25);
-const DEP = XMAS - 14 * 60 * MIN, ARR = XMAS + 12 * 60 * MIN;
-const atStop = (s) => XMAS - s.offset * MIN; // local midnight there
+const atStop = (s) => XMAS - s.offset * MIN; // close to local midnight there
+const DEP = atStop(STOPS[0]) - 20 * MIN, ARR = atStop(STOPS[STOPS.length - 1]) + 20 * MIN;
 const legs = [POLE_OUT, ...STOPS, POLE_IN];
 const legTimes = [DEP - 30 * MIN, ...STOPS.map(atStop), ARR + 30 * MIN];
 
+// Fast lookups: binary search over leg times, cumulative miles, countries and gifts.
+const STOP_AT = STOPS.map(atStop);
+function doneCount(t) { let lo = 0, hi = NSTOPS; while (lo < hi) { const m = (lo + hi) >> 1; if (STOP_AT[m] <= t) lo = m + 1; else hi = m; } return lo; }
 function where(t) {
   if (t <= legTimes[0]) return { pos: POLE_OUT, i: 0, f: 0 };
-  for (let i = 0; i < legs.length - 1; i++) {
-    if (t < legTimes[i + 1]) { const f = (t - legTimes[i]) / (legTimes[i + 1] - legTimes[i]); return { pos: lerp(legs[i], legs[i + 1], f), i, f }; }
-  }
-  return { pos: POLE_IN, i: legs.length - 1, f: 0 };
+  if (t >= legTimes[legTimes.length - 1]) return { pos: POLE_IN, i: legs.length - 1, f: 0 };
+  let lo = 0, hi = legTimes.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (legTimes[m] <= t) lo = m; else hi = m; }
+  const f = (t - legTimes[lo]) / (legTimes[lo + 1] - legTimes[lo]);
+  return { pos: lerp(legs[lo], legs[lo + 1], f), i: lo, f };
 }
-function flown(t) {
-  const w = where(t); let m = 0;
-  for (let k = 0; k < w.i; k++) m += miles(legs[k], legs[k + 1]);
-  if (w.i < legs.length - 1) m += miles(legs[w.i], legs[w.i + 1]) * w.f;
-  return m;
-}
+const CUM_MI = [0]; for (let k = 0; k < legs.length - 1; k++) CUM_MI.push(CUM_MI[k] + miles(legs[k], legs[k + 1]));
+function flown(t) { const w = where(t); return w.i >= legs.length - 1 ? CUM_MI[CUM_MI.length - 1] : CUM_MI[w.i] + (CUM_MI[w.i + 1] - CUM_MI[w.i]) * w.f; }
+const CUM_C = [0], CUM_G = [0]; { const seen = new Set(); let g = 0; STOPS.forEach((st) => { seen.add(st.country); g += Math.max(50, st.pop) * 0.28; CUM_C.push(seen.size); CUM_G.push(g); }); }
+const TOTAL_C = CUM_C[NSTOPS];
+document.getElementById('feedNote').textContent = `${NSTOPS.toLocaleString()} places in ${TOTAL_C} countries and territories. Counts are just for fun.`;
 
 // Visitor's own time.
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'your time zone';
@@ -577,11 +592,20 @@ const fmtN = (n) => Math.round(n).toLocaleString();
 
 // Map: stops and the route (split where it crosses the date line).
 const svgNS = 'http://www.w3.org/2000/svg';
-STOPS.forEach((s, i) => {
-  const [x, y] = xy(s.lat, s.lon); const c = document.createElementNS(svgNS, 'circle');
-  c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 3.2); c.setAttribute('class', 'stop'); c.id = 'st' + i;
-  const tt = document.createElementNS(svgNS, 'title'); tt.textContent = s.city; c.appendChild(tt); $('stops').appendChild(c);
-});
+const STOP_XY = STOPS.map((s) => xy(s.lat, s.lon));
+const delivered = document.createElementNS(svgNS, 'path'); delivered.setAttribute('class', 'delivered'); $('stops').appendChild(delivered);
+const nextPin = document.createElementNS(svgNS, 'circle'); nextPin.setAttribute('r', 3.4); nextPin.setAttribute('class', 'stop next-pin'); $('stops').appendChild(nextPin);
+let dotsShown = -1, dotsPath = '';
+function drawDots(n, next) {
+  if (n !== dotsShown) {
+    if (n < dotsShown) dotsPath = '';
+    const from = n < dotsShown ? 0 : Math.max(dotsShown, 0);
+    let add = ''; for (let k = from; k < n; k++) add += 'M' + STOP_XY[k][0].toFixed(1) + ' ' + STOP_XY[k][1].toFixed(1) + 'h0';
+    dotsPath = (n < dotsShown || dotsShown < 0 ? '' : dotsPath) + add; dotsShown = n;
+    delivered.setAttribute('d', dotsPath);
+  }
+  if (next) { const [x, y] = xy(next.lat, next.lon); nextPin.setAttribute('cx', x); nextPin.setAttribute('cy', y); nextPin.style.display = ''; } else nextPin.style.display = 'none';
+}
 // A stylized December daylight boundary. Keep it independent of the flight schedule.
 const cityLights = [
   [49.28,-123.12],[47.61,-122.33],[37.77,-122.42],[34.05,-118.24],[36.17,-115.14],
@@ -670,7 +694,7 @@ function routePath(t, planned = false) {
   return d;
 }
 
-$('plan').setAttribute('d', routePath(legTimes.at(-1), true));
+/* No route lines: the delivered dots show where Santa has been. */
 const trail = document.createElementNS(svgNS, 'path');
 trail.setAttribute('class', 'trail');
 $('trail').appendChild(trail);
@@ -711,6 +735,7 @@ function board(t) {
   const N = STOPS.length;
   // The visitor's stop: the one whose midnight is closest to their own.
   let me = 0; STOPS.forEach((st, k) => { if (Math.abs(atStop(st) - youMid) < Math.abs(atStop(STOPS[me]) - youMid)) me = k; });
+  STOPS.forEach((st, k) => { if (Math.abs(atStop(st) - youMid) < 45 * MIN && st.pop > STOPS[me].pop) me = k; });
   const myAt = youMid;
   const exact = Math.abs(atStop(STOPS[me]) - youMid) < 46 * MIN;
 
@@ -779,6 +804,7 @@ if (now0 < DEP) {
   $('practice').hidden = false;
   const jumpStop = $('jumpStop');
   for (const [index, stop] of STOPS.entries()) {
+    if (stop.pop < 4000000) continue;
     const option = document.createElement('option');
     option.value = String(index);
     option.textContent = stop.city + ' · ' + dayHm(atStop(stop));
@@ -840,17 +866,15 @@ function render() {
   drawSleigh(t);
   $('sleigh').classList[t >= DEP && t < ARR ? 'add' : 'remove']('in-flight');
   drawDaylight(t);
-  trail.setAttribute('d', routePath(t));
+
   const progress = Math.min(1, Math.max(0, (t - DEP) / (ARR - DEP)));
   $('bar').style.width = (progress * 100).toFixed(1) + '%';
-  const visited = STOPS.filter((s) => t >= atStop(s)); const next = STOPS.find((s) => t < atStop(s));
-  const here = visited[visited.length - 1];
+  const nDone = doneCount(t);
+  const visited = { length: nDone, at: (k) => STOPS[k < 0 ? nDone + k : k] };
+  const next = STOPS[nDone]; const here = nDone ? STOPS[nDone - 1] : undefined;
   showDeliveries(visited, next, t);
   $('followNext').textContent = next ? 'Next stop: ' + next.city : 'North Pole';
-  STOPS.forEach((stop, i) => {
-    const state = t >= atStop(stop) ? 'stop done' : stop === next ? 'stop next-pin' : 'stop';
-    $('st' + i).setAttribute('class', state);
-  });
+  drawDots(nDone, t >= DEP ? next : null);
 
   if (practice !== null) {
     $('phase').textContent = 'Practice flight'; $('scrubTime').textContent = dayHm(t);
@@ -866,7 +890,7 @@ function render() {
   } else if (t >= ARR) {
     if (practice === null) $('phase').textContent = 'Landed';
     $('line').textContent = 'Back at the North Pole';
-    $('sub').textContent = 'All 27 stops delivered. Merry Christmas!';
+    $('sub').textContent = `All ${fmtN(NSTOPS)} places delivered. Merry Christmas!`;
     $('youLabel').textContent = 'Flight complete';
     $('youBig').textContent = '🎁'; $('youText').textContent = ' Santa came by. See you next year!';
     $('sNext').textContent = 'Done'; $('sNextLabel').textContent = 'All stops';
@@ -883,9 +907,20 @@ function render() {
   const m = flown(t); const hrs = Math.max(0, (Math.min(t, ARR) - DEP) / 36e5);
   $('sDist').textContent = fmtN(m);
   $('sSpeed').textContent = hrs > 0.05 ? fmtN(m / hrs) : '0';
-  $('sZones').textContent = String(visited.length);
-  $('mapProgress').textContent = visited.length + ' / ' + STOPS.length + ' delivered';
-  $('jumpStop').value = practice === null || !here ? '' : String(visited.length - 1);
+  $('sZones').textContent = fmtN(nDone);
+  $('mapProgress').textContent = fmtN(nDone) + ' / ' + fmtN(NSTOPS) + ' delivered';
+  // Just-for-fun counters, rising smoothly between stops.
+  const frac = next && here ? Math.min(1, Math.max(0, (t - atStop(here)) / Math.max(1, atStop(next) - atStop(here)))) : 0;
+  const gifts = t < DEP ? 0 : CUM_G[nDone] + (nDone < NSTOPS ? (CUM_G[nDone + 1] - CUM_G[nDone]) * frac : 0);
+  $('sCountries').textContent = fmtN(CUM_C[nDone]) + ' of ' + TOTAL_C;
+  $('sGifts').textContent = fmtN(gifts);
+  $('sCookies').textContent = fmtN(gifts / 900);
+  $('sCarrots').textContent = fmtN(nDone * 9);
+  if (render.feedN !== nDone) {
+    render.feedN = nDone;
+    $('feed').innerHTML = nDone ? STOPS.slice(Math.max(0, nDone - 5), nDone).reverse().map((st, k) => `<li${k === 0 ? ' class="new"' : ''}>${st.city}</li>`).join('') : '<li>Waiting for takeoff</li>';
+  }
+  const jv = practice === null || !here ? '' : String(nDone - 1); $('jumpStop').value = [...$('jumpStop').options].some((o) => o.value === jv) ? jv : '';
   if (render.visitedCount !== visited.length || render.inFlight !== (t >= DEP)) {
     board(t);
     render.visitedCount = visited.length;
